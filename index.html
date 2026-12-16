@@ -578,6 +578,165 @@
       background: rgba(18, 23, 33, 0.85);
     }
 
+    /* Постоянная минималистичная панель быстрых иконок в полном экране (не исчезает и не перекрывает обзор) */
+    .fs-quick-dock {
+      display: none;
+      position: absolute;
+      right: calc(14px + env(safe-area-inset-right, 0px));
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 24;
+      align-items: center;
+      gap: 7px;
+      transition: bottom 0.24s var(--ease-out), right 0.24s var(--ease-out), opacity 0.22s var(--ease-out);
+      opacity: 0.66;
+    }
+
+    .cinema-stage.is-fullscreen .fs-quick-dock {
+      display: flex;
+    }
+
+    .fs-quick-dock:hover,
+    .fs-quick-dock:focus-within,
+    .fs-quick-dock.is-active,
+    .cinema-stage.is-fullscreen.hud-visible .fs-quick-dock,
+    .cinema-stage.is-fullscreen.drawer-open .fs-quick-dock {
+      opacity: 1;
+    }
+
+    .cinema-stage.is-fullscreen.hud-visible .fs-quick-dock {
+      bottom: calc(134px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .fs-dock-btn {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(241, 245, 249, 0.16);
+      background: rgba(11, 14, 20, 0.58);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: rgba(241, 245, 249, 0.92);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: background-color 0.16s var(--ease-out), border-color 0.16s var(--ease-out), color 0.16s var(--ease-out), box-shadow 0.18s var(--ease-out), transform 0.1s var(--ease-out);
+    }
+
+    .fs-dock-btn:hover {
+      background: rgba(22, 28, 42, 0.82);
+      border-color: rgba(241, 245, 249, 0.3);
+    }
+
+    .fs-dock-btn:active {
+      transform: scale(0.93);
+    }
+
+    .fs-dock-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .fs-dock-btn.active {
+      background: rgba(96, 165, 250, 0.24);
+      border-color: rgba(96, 165, 250, 0.6);
+      color: #DBEAFE;
+    }
+
+    .fs-dock-btn.muted {
+      background: rgba(248, 113, 113, 0.22);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #FECACA;
+    }
+
+    .fs-dock-btn.ptt-live {
+      background: rgba(52, 211, 153, 0.24);
+      border-color: rgba(52, 211, 153, 0.78);
+      color: #D1FAE5;
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.2);
+    }
+
+    .fs-dock-badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 17px;
+      text-align: center;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Миниатюрная живая волна звука внутри кнопки рации и микро-индикатор говорящего друга в углу */
+    .mini-wave {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5px;
+      height: 14px;
+    }
+
+    .mini-wave span {
+      display: block;
+      width: 2.5px;
+      height: 6px;
+      border-radius: 2px;
+      background: currentColor;
+      animation: miniWaveBar 0.75s ease-in-out infinite alternate;
+    }
+
+    .mini-wave span:nth-child(2) {
+      height: 13px;
+      animation-delay: 0.18s;
+    }
+
+    .mini-wave span:nth-child(3) {
+      height: 8px;
+      animation-delay: 0.34s;
+    }
+
+    @keyframes miniWaveBar {
+      from { transform: scaleY(0.45); opacity: 0.7; }
+      to { transform: scaleY(1); opacity: 1; }
+    }
+
+    .fs-ptt-peer-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: rgba(11, 14, 20, 0.64);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(52, 211, 153, 0.38);
+      color: #A7F3D0;
+      font-size: 11.5px;
+      font-weight: 600;
+      max-width: 120px;
+      pointer-events: none;
+    }
+
+    .fs-ptt-peer-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     /* Режим настоящего полного экрана (и на ПК, и на iPhone!) */
     .cinema-stage.is-fullscreen {
       position: fixed;
@@ -636,11 +795,15 @@
       pointer-events: none;
     }
 
-    /* Когда открыт чат в полном экране на ПК, сдвигаем нижнюю панель, чтобы не перекрываться */
+    /* Когда открыт чат в полном экране на ПК, сдвигаем нижнюю панель и док, чтобы не перекрываться */
     @media (min-width: 769px) {
       .cinema-stage.is-fullscreen.drawer-open .controls-deck,
       .cinema-stage.is-fullscreen.drawer-open .fs-top-hud {
         right: 340px;
+      }
+
+      .cinema-stage.is-fullscreen.drawer-open .fs-quick-dock {
+        right: 356px;
       }
     }
 
@@ -650,6 +813,11 @@
       .cinema-stage.is-fullscreen.drawer-open .video-frame {
         height: 40dvh;
         bottom: auto;
+      }
+
+      .cinema-stage.is-fullscreen.drawer-open .fs-quick-dock {
+        bottom: 10px;
+        right: 10px;
       }
 
       .cinema-stage.is-fullscreen .fs-chat-drawer {
@@ -1770,27 +1938,6 @@
       line-height: 1.45;
     }
 
-    /* Живой индикатор, когда друг говорит в рацию в полноэкранном режиме */
-    .fs-live-ptt-banner {
-      position: absolute;
-      top: calc(64px + env(safe-area-inset-top, 0px));
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 22;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 14px;
-      border-radius: 10px;
-      background: rgba(11, 14, 20, 0.84);
-      border: 1px solid rgba(52, 211, 153, 0.48);
-      color: #D1FAE5;
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      pointer-events: none;
-    }
-
     @media (max-width: 820px) {
       .ios-guide-wrap { padding: 0 10px; }
       .ios-guide-card { padding: 15px; }
@@ -1951,11 +2098,18 @@
       .overlay-desc { font-size: 12.5px; margin-bottom: 12px; }
 
       .hud-btn-label { display: none; }
+      .cinema-stage.is-fullscreen.hud-visible .fs-quick-dock {
+        bottom: calc(176px + env(safe-area-inset-bottom, 0px));
+      }
+    }
+
+    @media (max-width: 480px) {
+      .topbar-leave-label { display: none; }
     }
 
     @media (max-width: 390px) {
       .topbar-status { display: none; }
-      .profile-trigger { max-width: 96px; }
+      .profile-trigger { max-width: 90px; }
       .tab-btn { font-size: 12px; }
     }
 
@@ -2002,6 +2156,15 @@
         <button type="button" class="btn btn-accent btn-sm" id="headerActionBtn">
           Создать
         </button>
+
+        <button type="button" class="btn btn-danger btn-sm hidden" id="headerLeaveBtn" title="Выйти из комнаты" aria-label="Выйти из комнаты">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span class="topbar-leave-label">Выйти</span>
+        </button>
       </div>
     </div>
   </header>
@@ -2023,7 +2186,7 @@
             x-webkit-airplay="allow"
           ></video>
 
-          <!-- Верхний HUD в полноэкранном режиме: название + Чат + Рация + Голос + Выход -->
+          <!-- Верхний HUD в полноэкранном режиме: название + сменить файл + выход -->
           <div class="fs-top-hud" id="fsTopHud">
             <div class="fs-top-info">
               <div class="fs-movie-title" id="fsMovieTitle">onewave</div>
@@ -2031,26 +2194,13 @@
             </div>
 
             <div class="fs-top-actions">
-              <!-- Рация прямо в полном экране (зажал — сказал) -->
-              <button type="button" class="hud-btn" id="btnFsPtt" title="Зажмите, чтобы сказать в рацию">
+              <button type="button" class="hud-btn" id="btnFsChangeFile" title="Выбрать или сменить видеофайл" aria-label="Сменить видеофайл">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                  <path d="M12 11v6" />
+                  <path d="M9 14l3-3 3 3" />
                 </svg>
-                <span class="hud-btn-label" id="fsPttLabel">Рация</span>
-              </button>
-
-              <!-- Быстрый микрофон (если уже в голосовом чате) -->
-              <button type="button" class="hud-btn hidden" id="btnFsVoiceMute" title="Микрофон голосового чата">
-                <span id="fsVoiceMuteLabel">Мик вкл</span>
-              </button>
-
-              <!-- Плавное открытие оверлея чата в полном экране -->
-              <button type="button" class="hud-btn" id="btnFsToggleChat" title="Открыть чат поверх видео">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </svg>
-                <span id="fsChatBtnLabel">Чат</span>
+                <span class="hud-btn-label">Видео</span>
               </button>
 
               <button type="button" class="hud-btn" id="btnFsClose" title="Выйти из полноэкранного режима" aria-label="Свернуть экран">
@@ -2062,13 +2212,47 @@
             </div>
           </div>
 
-          <!-- Индикатор живой рации (когда кто-то держит кнопку и говорит в реальном времени) -->
-          <div class="fs-live-ptt-banner hidden" id="fsLivePttBanner" role="status" aria-live="polite">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-            </svg>
-            <span id="fsLivePttText">В эфире</span>
+          <!-- Постоянный минималистичный док в углу полного экрана: рация, микрофон (если в голосе) и чат -->
+          <div class="fs-quick-dock" id="fsQuickDock" aria-label="Быстрые действия в полном экране">
+            <!-- Тихий угловой микро-индикатор, если друг сейчас говорит в рацию -->
+            <div class="fs-ptt-peer-chip hidden" id="fsPttPeerChip" role="status" aria-live="polite">
+              <span class="mini-wave" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span class="fs-ptt-peer-name" id="fsPttPeerName">Друг</span>
+            </div>
+
+            <!-- Быстрое выключение/включение микрофона (видно только когда человек в голосовом чате) -->
+            <button type="button" class="fs-dock-btn hidden" id="btnFsVoiceMute" title="Выключить / включить микрофон" aria-label="Микрофон голосового чата">
+              <svg id="iconFsMicOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="23" />
+              </svg>
+              <svg id="iconFsMicOff" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="1" y1="1" x2="23" y2="23" />
+                <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6" />
+                <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23" />
+                <line x1="12" y1="19" x2="12" y2="23" />
+              </svg>
+            </button>
+
+            <!-- Живая рация (всегда под рукой: зажал — говоришь в реальном времени, ничего не перекрывает обзор) -->
+            <button type="button" class="fs-dock-btn" id="btnFsPtt" title="Рация: зажмите и говорите (V)" aria-label="Рация">
+              <svg id="iconFsPttMic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="2" width="6" height="11" rx="3" />
+                <path d="M5 10a7 7 0 0 0 14 0" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+              </svg>
+              <span class="mini-wave hidden" id="iconFsPttWave" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
+
+            <!-- Кнопка чата в полном экране (всегда рядом с рацией) -->
+            <button type="button" class="fs-dock-btn" id="btnFsToggleChat" title="Открыть чат поверх видео" aria-label="Чат">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+              <span class="fs-dock-badge hidden" id="fsChatBadge">0</span>
+            </button>
           </div>
 
           <!-- Всплывающие прилетающие сообщения поверх фильма -->
@@ -2200,6 +2384,14 @@
             </div>
 
             <div class="transport-secondary">
+              <button type="button" class="btn btn-icon-only" id="btnChangeFile" title="Выбрать или сменить видеофайл" aria-label="Сменить видеофайл">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                  <path d="M12 11v6" />
+                  <path d="M9 14l3-3 3 3" />
+                </svg>
+              </button>
+
               <button type="button" class="btn btn-icon-only hidden" id="btnRefreshStream" title="Обновить поток без перезагрузки страницы" aria-label="Обновить видеопоток">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
@@ -2322,6 +2514,7 @@
             <div class="notice-box err hidden" id="roomErrorBox"></div>
             <div class="actions-row hidden" id="roomRetryRow">
               <button type="button" class="btn" id="btnRetryJoin">Повторить</button>
+              <button type="button" class="btn btn-danger" id="btnCancelJoin" style="flex: 0 0 auto;">Выйти</button>
             </div>
           </section>
 
@@ -2333,14 +2526,19 @@
             </div>
 
             <p class="panel-desc">
-              Выберите видео на ПК — вы станете <strong>Админом</strong> показа, а поток пойдет друзьям напрямую по WebRTC.
+              Выберите видео на ПК — вы станете <strong>Админом</strong> показа, а поток пойдет друзьям напрямую по WebRTC. Можно менять файлы в любой момент.
             </p>
 
             <label class="file-dropzone" id="fileDropzone">
               <input type="file" id="fileInput" accept="video/*,.mp4,.m4v,.webm,.mov,.mkv" />
-              <span class="file-drop-title">Выбрать видеофайл с устройства</span>
-              <span class="file-drop-sub">Нажмите или перетащите MP4 / WebM</span>
+              <span class="file-drop-title" id="fileDropTitle">Выбрать видеофайл с устройства</span>
+              <span class="file-drop-sub" id="fileDropSub">Нажмите или перетащите MP4 / WebM</span>
             </label>
+
+            <div class="actions-row hidden" id="fileActiveActions">
+              <button type="button" class="btn btn-soft btn-sm" id="btnChangeFilePanel">Сменить видео</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnStopVideo" style="flex: 0 0 auto;">Убрать видео</button>
+            </div>
 
             <div class="quality-row">
               <label for="bitrateSelect">Качество потока:</label>
@@ -2758,6 +2956,7 @@
         headerAvatar: document.getElementById('headerAvatar'),
         headerProfileName: document.getElementById('headerProfileName'),
         headerActionBtn: document.getElementById('headerActionBtn'),
+        headerLeaveBtn: document.getElementById('headerLeaveBtn'),
 
         cinemaStage: document.getElementById('cinemaStage'),
         videoFrame: document.getElementById('videoFrame'),
@@ -2765,15 +2964,19 @@
         fsTopHud: document.getElementById('fsTopHud'),
         fsMovieTitle: document.getElementById('fsMovieTitle'),
         fsRoomMeta: document.getElementById('fsRoomMeta'),
-        btnFsPtt: document.getElementById('btnFsPtt'),
-        fsPttLabel: document.getElementById('fsPttLabel'),
-        btnFsVoiceMute: document.getElementById('btnFsVoiceMute'),
-        fsVoiceMuteLabel: document.getElementById('fsVoiceMuteLabel'),
-        btnFsToggleChat: document.getElementById('btnFsToggleChat'),
-        fsChatBtnLabel: document.getElementById('fsChatBtnLabel'),
+        btnFsChangeFile: document.getElementById('btnFsChangeFile'),
         btnFsClose: document.getElementById('btnFsClose'),
-        fsLivePttBanner: document.getElementById('fsLivePttBanner'),
-        fsLivePttText: document.getElementById('fsLivePttText'),
+        fsQuickDock: document.getElementById('fsQuickDock'),
+        fsPttPeerChip: document.getElementById('fsPttPeerChip'),
+        fsPttPeerName: document.getElementById('fsPttPeerName'),
+        btnFsVoiceMute: document.getElementById('btnFsVoiceMute'),
+        iconFsMicOn: document.getElementById('iconFsMicOn'),
+        iconFsMicOff: document.getElementById('iconFsMicOff'),
+        btnFsPtt: document.getElementById('btnFsPtt'),
+        iconFsPttMic: document.getElementById('iconFsPttMic'),
+        iconFsPttWave: document.getElementById('iconFsPttWave'),
+        btnFsToggleChat: document.getElementById('btnFsToggleChat'),
+        fsChatBadge: document.getElementById('fsChatBadge'),
         floatingFeed: document.getElementById('floatingFeed'),
 
         fsChatDrawer: document.getElementById('fsChatDrawer'),
@@ -2807,6 +3010,7 @@
         iconPause: document.getElementById('iconPause'),
         playPauseLabel: document.getElementById('playPauseLabel'),
         btnFwd10: document.getElementById('btnFwd10'),
+        btnChangeFile: document.getElementById('btnChangeFile'),
         btnRefreshStream: document.getElementById('btnRefreshStream'),
         btnMute: document.getElementById('btnMute'),
         iconVolOn: document.getElementById('iconVolOn'),
@@ -2868,9 +3072,15 @@
         roomErrorBox: document.getElementById('roomErrorBox'),
         roomRetryRow: document.getElementById('roomRetryRow'),
         btnRetryJoin: document.getElementById('btnRetryJoin'),
+        btnCancelJoin: document.getElementById('btnCancelJoin'),
 
         streamModeMeta: document.getElementById('streamModeMeta'),
         fileDropzone: document.getElementById('fileDropzone'),
+        fileDropTitle: document.getElementById('fileDropTitle'),
+        fileDropSub: document.getElementById('fileDropSub'),
+        fileActiveActions: document.getElementById('fileActiveActions'),
+        btnChangeFilePanel: document.getElementById('btnChangeFilePanel'),
+        btnStopVideo: document.getElementById('btnStopVideo'),
         fileInput: document.getElementById('fileInput'),
         bitrateSelect: document.getElementById('bitrateSelect'),
         fileMetaLine: document.getElementById('fileMetaLine'),
@@ -3110,10 +3320,8 @@
           updateChatTabBadges();
           el.floatingFeed.textContent = '';
           renderAllChatMessages(true);
-          showFsHudTemporarily();
-        } else {
-          showFsHudTemporarily();
         }
+        updateFsDockActivity();
       }
 
       function setFullscreenState(enabled) {
@@ -3357,6 +3565,7 @@
           el.headerPeersText.textContent = totalInRoom > 1 ? `В комнате: ${totalInRoom}` : 'Ждем друга';
           el.headerPeersText.classList.remove('hidden');
           el.headerActionBtn.textContent = 'Ссылка';
+          el.headerLeaveBtn.classList.remove('hidden');
 
           el.roomIdleView.classList.add('hidden');
           el.roomActiveView.classList.remove('hidden');
@@ -3383,6 +3592,7 @@
           el.headerSep2.classList.add('hidden');
           el.headerPeersText.classList.add('hidden');
           el.headerActionBtn.textContent = 'Создать';
+          el.headerLeaveBtn.classList.add('hidden');
 
           el.roomIdleView.classList.remove('hidden');
           el.roomActiveView.classList.add('hidden');
@@ -3458,6 +3668,10 @@
         el.playPauseLabel.textContent = isPaused ? 'Плей' : 'Пауза';
 
         el.emptyOverlay.classList.toggle('hidden', hasAnyVideo);
+        el.fileActiveActions.classList.toggle('hidden', !hasBroadcasterVideo);
+        el.fileMetaLine.classList.toggle('hidden', !hasBroadcasterVideo);
+        el.fileDropTitle.textContent = hasBroadcasterVideo ? 'Сменить видеофайл' : 'Выбрать видеофайл с устройства';
+        el.fileDropSub.textContent = hasBroadcasterVideo ? 'Нажмите или перетащите другой MP4 / WebM' : 'Нажмите или перетащите MP4 / WebM';
 
         const muted = el.video.muted || state.userMovieVolume === 0;
         el.iconVolOn.classList.toggle('hidden', muted);
@@ -3500,11 +3714,22 @@
         }
       }
 
+      function updateFsDockActivity() {
+        const active = Boolean(state.pttPressed || state.pttLivePeers.size > 0 || state.unreadChatCount > 0 || state.fsDrawerOpen);
+        el.fsQuickDock.classList.toggle('is-active', active);
+      }
+
       function updateChatTabBadges() {
         const suffix = state.unreadChatCount > 0 ? ` (${state.unreadChatCount})` : '';
         el.dTabChat.textContent = 'Чат' + suffix;
         el.mTabChat.textContent = 'Чат' + suffix;
-        el.fsChatBtnLabel.textContent = 'Чат' + suffix;
+        if (state.unreadChatCount > 0) {
+          el.fsChatBadge.textContent = state.unreadChatCount > 9 ? '9+' : String(state.unreadChatCount);
+          el.fsChatBadge.classList.remove('hidden');
+        } else {
+          el.fsChatBadge.classList.add('hidden');
+        }
+        updateFsDockActivity();
       }
 
       /* -----------------------------------------------------------------------
@@ -3560,11 +3785,16 @@
         state.isRoomHost = false;
         state.adminPeerId = null;
         state.allowGuestControl = true;
+        el.roomCodeInput.value = '';
         updateBrowserUrl(null);
         showRoomError('');
         updateStatusUI('', 'Офлайн');
         rebuildRosterAndRender(false);
         updateTransportUI(true);
+
+        if (state.isFullscreen && state.mode === 'idle') {
+          setFullscreenState(false);
+        }
 
         if (!silent) showHud('Вы вышли из комнаты');
       }
@@ -3845,6 +4075,23 @@
             updateTransportUI(true);
             break;
 
+          case 'stop-video':
+            if (state.mode === 'viewer') {
+              if (state.activeIncomingMovieCall) {
+                try { state.activeIncomingMovieCall.close(); } catch (_) {}
+                state.activeIncomingMovieCall = null;
+              }
+              el.video.pause();
+              el.video.srcObject = null;
+              state.mode = 'idle';
+              state.remoteState = { fileName: '', currentTime: 0, duration: 0, paused: true, hasVideo: false, broadcasterId: null };
+              el.soundUnlockOverlay.classList.add('hidden');
+              if (state.isRoomHost) broadcastData(msg, remoteId);
+              rebuildRosterAndRender(false);
+              updateTransportUI(true);
+            }
+            break;
+
           case 'request-stream':
             if (state.mode === 'broadcaster' && state.localObjectUrl) {
               callPeerWithCurrentVideo(remoteId);
@@ -3985,9 +4232,26 @@
         el.video.load();
       }
 
+      function stopBroadcastAndNotify() {
+        if (state.mode !== 'broadcaster') return;
+        stopLocalBroadcast();
+        state.mode = 'idle';
+        el.fileMetaLine.textContent = '';
+        showMediaWarning('');
+        broadcastData({ type: 'stop-video' });
+        updateStatusUI(
+          getOpenPeerCount() > 0 ? 'connected' : (state.roomCode ? 'waiting' : ''),
+          getOpenPeerCount() > 0 ? 'На связи' : (state.roomCode ? 'Открыта' : 'Офлайн')
+        );
+        rebuildRosterAndRender(true);
+        updateTransportUI(true);
+        showHud('Видео убрано');
+      }
+
       function handleFileSelected(file) {
         if (!file) return;
         showMediaWarning('');
+        const wasSwitching = state.mode === 'broadcaster' && Boolean(state.localObjectUrl);
 
         if (state.activeIncomingMovieCall) {
           try { state.activeIncomingMovieCall.close(); } catch (_) {}
@@ -4013,6 +4277,9 @@
         state.pendingStreamCall = true;
 
         broadcastData({ type: 'takeover', adminPeerId: state.adminPeerId });
+        if (wasSwitching && getOpenPeerCount() > 0) {
+          broadcastData({ type: 'notify', text: `Новый файл: ${file.name}` });
+        }
 
         el.video.srcObject = null;
         el.video.src = state.localObjectUrl;
@@ -4341,7 +4608,9 @@
         renderHeaderProfile();
         updateVoiceUI();
         rebuildRosterAndRender(true);
-        showHud(state.voiceMuted ? 'Микрофон выключен' : 'Микрофон включен');
+        if (!state.isFullscreen) {
+          showHud(state.voiceMuted ? 'Микрофон выключен' : 'Микрофон включен');
+        }
       }
 
       function toggleVoiceDeafen() {
@@ -4437,21 +4706,19 @@
       }
 
       function updateLivePttBanner(explicitName) {
-        const activeNames = [];
-        if (state.pttPressed) activeNames.push('Вы (рация)');
+        const peerNames = [];
         for (const peerId of state.pttLivePeers) {
           const entry = state.peers.get(peerId);
-          activeNames.push(entry && entry.profile ? entry.profile.name : (explicitName || 'Друг'));
+          peerNames.push(entry && entry.profile ? entry.profile.name : (explicitName || 'Друг'));
         }
 
-        if (activeNames.length > 0) {
-          el.fsLivePttText.textContent = activeNames.length === 1 && state.pttPressed
-            ? 'Вы в эфире (рация)…'
-            : `${activeNames.join(', ')} в эфире`;
-          el.fsLivePttBanner.classList.remove('hidden');
+        if (peerNames.length > 0) {
+          el.fsPttPeerName.textContent = peerNames.join(', ');
+          el.fsPttPeerChip.classList.remove('hidden');
         } else {
-          el.fsLivePttBanner.classList.add('hidden');
+          el.fsPttPeerChip.classList.add('hidden');
         }
+        updateFsDockActivity();
       }
 
       function updateVoiceUI() {
@@ -4474,10 +4741,12 @@
           el.voiceDeafenLabel.textContent = state.voiceDeafened ? 'Друзья выкл' : 'Друзья вкл';
 
           el.btnFsVoiceMute.classList.remove('hidden');
-          el.fsVoiceMuteLabel.textContent = state.voiceMuted ? 'Мик выкл' : 'Мик вкл';
-          el.btnFsVoiceMute.classList.toggle('recording', state.voiceMuted);
+          el.btnFsVoiceMute.classList.toggle('muted', state.voiceMuted);
+          el.iconFsMicOn.classList.toggle('hidden', state.voiceMuted);
+          el.iconFsMicOff.classList.toggle('hidden', !state.voiceMuted);
+          el.btnFsVoiceMute.title = state.voiceMuted ? 'Включить микрофон' : 'Выключить микрофон';
         } else if (isPttArmed) {
-          el.voiceStatusText.textContent = state.pttPressed ? 'В эфире (рация)' : 'Рация готова';
+          el.voiceStatusText.textContent = state.pttPressed ? 'Рация активна' : 'Рация готова';
           el.voiceStatusText.style.color = state.pttPressed ? 'var(--status-ok)' : 'var(--accent)';
           el.btnJoinVoice.className = 'btn btn-soft btn-sm span-2';
           el.voiceJoinLabel.textContent = 'Войти в голос';
@@ -4504,11 +4773,14 @@
 
         el.voiceVolumeRow.classList.toggle('hidden', !state.inVoice && !hasRemoteAudio);
 
-        // Внешний вид кнопок живой рации
-        const pttBtns = [el.btnMainPtt, el.btnFsPtt];
-        for (const b of pttBtns) b.classList.toggle('recording', state.pttPressed);
-        el.mainPttLabel.textContent = state.pttPressed ? 'В эфире — говорите…' : 'Рация: зажми и говори';
-        el.fsPttLabel.textContent = state.pttPressed ? 'В эфире' : 'Рация';
+        // Внешний вид кнопки рации в боковой панели и минималистичной иконки в оверлее
+        el.btnMainPtt.classList.toggle('recording', state.pttPressed);
+        el.mainPttLabel.textContent = state.pttPressed ? 'Говорите…' : 'Рация: зажми и говори';
+
+        el.btnFsPtt.classList.toggle('ptt-live', state.pttPressed);
+        el.iconFsPttMic.classList.toggle('hidden', state.pttPressed);
+        el.iconFsPttWave.classList.toggle('hidden', !state.pttPressed);
+        updateFsDockActivity();
       }
 
       /* -----------------------------------------------------------------------
@@ -4518,7 +4790,6 @@
         if (state.pttPressed) return;
         state.pttPressed = true;
         updateVoiceUI();
-        showFsHudTemporarily();
 
         // Если микрофон еще не был активирован — запрашиваем его и сразу открываем WebRTC-аудиоканал в режиме рации
         if (!state.localVoiceStream) {
@@ -4530,13 +4801,13 @@
           }
           // Если пока браузер спрашивал разрешение на микрофон, пользователь уже отпустил палец
           if (!state.pttPressed) {
-            showHud('Рация готова — зажмите и говорите');
+            if (!state.isFullscreen) showHud('Рация готова — зажмите и говорите');
             updateVoiceUI();
             return;
           }
         }
 
-        // Мгновенно включаем живой звук микрофона в эфир
+        // Мгновенно включаем живой звук микрофона в эфир (без всплывающих баннеров поверх фильма)
         for (const track of state.localVoiceStream.getAudioTracks()) track.enabled = true;
         state.mySpeaking = true;
         renderHeaderProfile();
@@ -4565,12 +4836,12 @@
         updateVoiceUI();
         updateLivePttBanner();
         rebuildRosterAndRender(false);
-        showFsHudTemporarily();
       }
 
       function bindPttButton(buttonEl) {
         buttonEl.addEventListener('pointerdown', (e) => {
           e.preventDefault();
+          e.stopPropagation();
           if (buttonEl.setPointerCapture) {
             try { buttonEl.setPointerCapture(e.pointerId); } catch (_) {}
           }
@@ -4578,9 +4849,14 @@
         });
         buttonEl.addEventListener('pointerup', (e) => {
           e.preventDefault();
+          e.stopPropagation();
           releaseLivePtt();
         });
-        buttonEl.addEventListener('pointercancel', () => releaseLivePtt());
+        buttonEl.addEventListener('pointercancel', (e) => {
+          e.stopPropagation();
+          releaseLivePtt();
+        });
+        buttonEl.addEventListener('click', (e) => e.stopPropagation());
         buttonEl.addEventListener('contextmenu', (e) => e.preventDefault());
       }
 
@@ -4973,6 +5249,12 @@
         if (state.mode === 'broadcaster') { updateTransportUI(true); broadcastPlaybackState(); }
       });
 
+      el.video.addEventListener('canplay', () => {
+        if (state.mode === 'broadcaster' && state.pendingStreamCall && state.localObjectUrl) {
+          captureAndDistributeStream();
+        }
+      });
+
       el.video.addEventListener('playing', () => {
         if (state.mode === 'broadcaster') {
           if (state.pendingStreamCall || !state.localStream) captureAndDistributeStream();
@@ -5033,14 +5315,17 @@
         }, 210);
       });
 
-      // Движение мыши на ПК в полном экране мягко проявляет HUD
+      // Движение мыши на ПК в полном экране мягко проявляет HUD (но не мешает, если держите рацию)
       el.cinemaStage.addEventListener('mousemove', () => {
-        if (state.isFullscreen) showFsHudTemporarily();
+        if (state.isFullscreen && !state.pttPressed) showFsHudTemporarily();
       });
 
       el.controlsDeck.addEventListener('pointerdown', () => {
         if (state.isFullscreen) showFsHudTemporarily();
       });
+
+      el.fsQuickDock.addEventListener('click', (e) => e.stopPropagation());
+      el.fsQuickDock.addEventListener('pointerdown', (e) => e.stopPropagation());
 
       // Полоса перемотки
       function getSeekTimeFromPointer(clientX) {
@@ -5085,6 +5370,10 @@
       el.btnPlayPause.addEventListener('click', () => { requestControl('toggle'); showFsHudTemporarily(); });
       el.btnBack10.addEventListener('click', () => { requestControl('seekDelta', -10); showFsHudTemporarily(); });
       el.btnFwd10.addEventListener('click', () => { requestControl('seekDelta', 10); showFsHudTemporarily(); });
+      el.btnChangeFile.addEventListener('click', () => el.fileInput.click());
+      el.btnFsChangeFile.addEventListener('click', () => el.fileInput.click());
+      el.btnChangeFilePanel.addEventListener('click', () => el.fileInput.click());
+      el.btnStopVideo.addEventListener('click', stopBroadcastAndNotify);
       el.btnRefreshStream.addEventListener('click', requestStreamRefresh);
       el.unlockSoundBtn.addEventListener('click', unlockViewerAudio);
       el.btnFullscreen.addEventListener('click', toggleFullscreen);
@@ -5093,11 +5382,17 @@
         else setFullscreenState(false);
       });
 
-      el.btnFsToggleChat.addEventListener('click', () => setFsDrawerOpen(!state.fsDrawerOpen));
+      el.btnFsToggleChat.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setFsDrawerOpen(!state.fsDrawerOpen);
+      });
       el.btnCloseFsDrawer.addEventListener('click', () => setFsDrawerOpen(false));
-      el.btnFsVoiceMute.addEventListener('click', toggleVoiceMute);
+      el.btnFsVoiceMute.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleVoiceMute();
+      });
 
-      // Привязываем кнопки живой рации (в панели голоса и прямо в полноэкранном режиме)
+      // Привязываем кнопки живой рации (в панели голоса и в постоянном доке полного экрана)
       [el.btnMainPtt, el.btnFsPtt].forEach(bindPttButton);
 
       // Громкость видео
@@ -5205,7 +5500,9 @@
         setTimeout(() => { el.btnCopyCode.textContent = 'Код'; }, 1500);
       });
 
+      el.headerLeaveBtn.addEventListener('click', () => leaveRoom(false));
       el.btnLeaveRoom.addEventListener('click', () => leaveRoom(false));
+      el.btnCancelJoin.addEventListener('click', () => leaveRoom(false));
       el.btnRetryJoin.addEventListener('click', () => { if (state.roomCode) joinRoom(state.roomCode); });
 
       el.btnToggleGuestControl.addEventListener('click', () => {

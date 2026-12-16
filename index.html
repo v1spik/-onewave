@@ -10,6 +10,11 @@
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0B0E14" />
+  <!-- Полноэкранный режим приложения на iPhone (без адресной строки Safari после добавления на экран «Домой») -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="onewave" />
 
   <!-- Шрифты: Plus Jakarta Sans для интерфейса и JetBrains Mono для кодов и таймкодов -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1290,52 +1295,6 @@
       white-space: pre-wrap;
     }
 
-    /* Голосовое сообщение (Рация) внутри чата */
-    .voice-clip-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 7px 11px;
-      border-radius: 10px;
-      background: rgba(96, 165, 250, 0.1);
-      border: 1px solid rgba(96, 165, 250, 0.24);
-      max-width: 240px;
-    }
-
-    .voice-clip-play {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: none;
-      background: var(--accent);
-      color: var(--accent-text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .voice-clip-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .voice-clip-label {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .voice-clip-dur {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 11px;
-      color: var(--text-secondary);
-    }
-
     .chat-msg-footer {
       display: flex;
       align-items: center;
@@ -1723,6 +1682,121 @@
       flex: 1 1 auto;
     }
 
+    /* Визуальная инструкция для iPhone: как убрать адресную строку Safari через экран «Домой» */
+    .ios-guide-wrap {
+      max-width: 1320px;
+      margin: 0 auto 24px;
+      padding: 0 16px;
+    }
+
+    .ios-guide-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .ios-guide-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .ios-guide-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .ios-guide-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .ios-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .ios-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .ios-step-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ios-step-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .ios-step-body {
+      min-width: 0;
+    }
+
+    .ios-step-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .ios-step-text {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Живой индикатор, когда друг говорит в рацию в полноэкранном режиме */
+    .fs-live-ptt-banner {
+      position: absolute;
+      top: calc(64px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: rgba(11, 14, 20, 0.84);
+      border: 1px solid rgba(52, 211, 153, 0.48);
+      color: #D1FAE5;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    @media (max-width: 820px) {
+      .ios-guide-wrap { padding: 0 10px; }
+      .ios-guide-card { padding: 15px; }
+      .ios-steps-grid { grid-template-columns: 1fr; gap: 10px; }
+    }
+
     .footer {
       max-width: 1320px;
       margin: 0 auto;
@@ -1988,7 +2062,16 @@
             </div>
           </div>
 
-          <!-- Всплывающие прилетающие сообщения и голосовые поверх фильма -->
+          <!-- Индикатор живой рации (когда кто-то держит кнопку и говорит в реальном времени) -->
+          <div class="fs-live-ptt-banner hidden" id="fsLivePttBanner" role="status" aria-live="polite">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            </svg>
+            <span id="fsLivePttText">В эфире</span>
+          </div>
+
+          <!-- Всплывающие прилетающие сообщения поверх фильма -->
           <div class="floating-feed" id="floatingFeed" aria-live="polite"></div>
 
           <!-- Индикаторы двойного тапа влево/вправо (-10/+10 сек) -->
@@ -2044,12 +2127,6 @@
           </div>
 
           <form class="fs-drawer-compose" id="fsChatForm">
-            <button type="button" class="btn btn-ptt btn-icon-only" id="btnFsDrawerPtt" title="Зажмите, чтобы записать голосовое (рация)" aria-label="Рация" style="min-width: 40px; min-height: 40px;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-              </svg>
-            </button>
             <input
               type="text"
               id="fsChatInput"
@@ -2344,25 +2421,20 @@
 
           <!-- Кнопки управления внутри голосового канала: свой микрофон + заглушить собеседников -->
           <button type="button" class="btn btn-sm hidden" id="btnVoiceMute">
-            <span id="voiceMuteLabel">Микрофон вкл</span>
+            <span id="voiceMuteLabel">Мик вкл</span>
           </button>
 
           <button type="button" class="btn btn-sm hidden" id="btnVoiceDeafen" title="Выключить звук всех собеседников">
             <span id="voiceDeafenLabel">Друзья вкл</span>
           </button>
 
-          <!-- Автоприглушение фильма при речи/рации -->
-          <button type="button" class="btn btn-ghost btn-sm span-2" id="btnToggleDucking" title="Плавно приглушать видео, когда говорит друг или приходит голосовое">
-            <span id="duckingLabel">Автоприглушение видео: Вкл</span>
-          </button>
-
-          <!-- Отдельный режим РАЦИИ (работает всегда — зажал, сказал, отпустил!) -->
-          <button type="button" class="btn btn-ptt span-2" id="btnMainPtt">
+          <!-- Живая РАЦИЯ в реальном времени (как в Rave: зажал — сразу слышно, отпустил — тишина) -->
+          <button type="button" class="btn btn-ptt span-2" id="btnMainPtt" title="Зажмите, чтобы говорить в реальном времени (на ПК также клавиша V)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
               <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
             </svg>
-            <span id="mainPttLabel">Рация: зажми и скажи</span>
+            <span id="mainPttLabel">Рация: зажми и говори</span>
           </button>
         </div>
 
@@ -2389,7 +2461,7 @@
         <div class="chat-panel" id="chatPanel">
           <div class="chat-messages" id="chatMessages">
             <div class="chat-empty" id="chatEmpty">
-              Пишите сообщения, ставьте реакции или зажмите кнопку микрофона для быстрой рации.
+              Пишите сообщения, отвечайте друзьям и ставьте реакции прямо во время фильма.
             </div>
           </div>
 
@@ -2399,12 +2471,6 @@
           </div>
 
           <form class="chat-compose" id="chatForm">
-            <button type="button" class="btn btn-ptt btn-icon-only" id="btnChatPtt" title="Зажмите, чтобы отправить голосовое (рация)" aria-label="Зажать и сказать" style="min-width: 40px; min-height: 40px;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-              </svg>
-            </button>
             <input
               type="text"
               id="chatInput"
@@ -2427,6 +2493,62 @@
       </section>
     </aside>
   </main>
+
+  <!-- Визуальная подсказка для iPhone: как добавить onewave на экран «Домой» и убрать адресную строку Safari -->
+  <section class="ios-guide-wrap" id="iosHomeGuide" aria-label="Инструкция для iPhone без адресной строки">
+    <div class="ios-guide-card">
+      <div class="ios-guide-head">
+        <h2 class="ios-guide-title">Полный экран на iPhone без полосы Safari</h2>
+        <p class="ios-guide-sub">Добавьте onewave на экран «Домой» — откроется как отдельное приложение без адресной строки</p>
+      </div>
+
+      <div class="ios-steps-grid">
+        <div class="ios-step">
+          <div class="ios-step-icon" aria-hidden="true">
+            <!-- Иконка iOS «Поделиться» (квадрат со стрелкой вверх) -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12" />
+              <polyline points="7 8 12 3 17 8" />
+              <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+            </svg>
+          </div>
+          <div class="ios-step-body">
+            <div class="ios-step-title">1. Нажмите «Поделиться»</div>
+            <div class="ios-step-text">Внизу Safari нажмите кнопку квадрата со стрелкой вверх.</div>
+          </div>
+        </div>
+
+        <div class="ios-step">
+          <div class="ios-step-icon" aria-hidden="true">
+            <!-- Иконка iOS «На экран Домой» (плюс в квадрате) -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="4" />
+              <line x1="12" y1="8" x2="12" y2="16" />
+              <line x1="8" y1="12" x2="16" y2="12" />
+            </svg>
+          </div>
+          <div class="ios-step-body">
+            <div class="ios-step-title">2. «На экран «Домой»»</div>
+            <div class="ios-step-text">Пролистайте меню чуть ниже и выберите пункт со значком плюса.</div>
+          </div>
+        </div>
+
+        <div class="ios-step">
+          <div class="ios-step-icon" aria-hidden="true">
+            <!-- Иконка запуска onewave с рабочего стола -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0" />
+              <path d="M3 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0" opacity="0.55" />
+            </svg>
+          </div>
+          <div class="ios-step-body">
+            <div class="ios-step-title">3. Нажмите «Добавить»</div>
+            <div class="ios-step-text">Откройте иконку onewave с рабочего стола — строка браузера исчезнет.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <div id="voiceAudioBucket" class="hidden" aria-hidden="true"></div>
 
@@ -2578,31 +2700,20 @@
           broadcasterId: null
         },
 
-        // Голосовой канал + Deafen + Автоприглушение
-        inVoice: false,
+        // Голосовой канал и живая рация (Push-to-Talk в реальном времени)
+        voiceMode: 'off',             // 'off' | 'open' (в голосе) | 'ptt' (режим рации)
+        inVoice: false,               // true, когда открыт WebRTC-аудиоканал (open или ptt)
         voiceMuted: false,
         voiceDeafened: false,
-        autoDucking: true,
-        isMovieDucked: false,
-        userMovieVolume: 1,
-        duckReleaseTimer: null,
+        pttPressed: false,            // true прямо сейчас, пока зажата кнопка рации
+        pttLivePeers: new Set(),      // peerId друзей, которые сейчас держат рацию
         mySpeaking: false,
         localVoiceStream: null,
         voiceAudioCtx: null,
         remoteVoiceEls: new Map(),
         voiceAnalyzers: new Map(),
         voiceVolume: 1,
-
-        // Рация (Push-to-Talk: зажал — сказал — отправилось и проигралось!)
-        pttRecording: false,
-        pttRecorder: null,
-        pttChunks: [],
-        pttStartedAt: 0,
-        pttTempStream: null,
-        pttTimerInterval: null,
-        pttMaxTimeout: null,
-        activeClipAudio: null,
-        activeClipMsgId: null,
+        userMovieVolume: 1,
 
         // Чат
         messages: [],
@@ -2661,6 +2772,8 @@
         btnFsToggleChat: document.getElementById('btnFsToggleChat'),
         fsChatBtnLabel: document.getElementById('fsChatBtnLabel'),
         btnFsClose: document.getElementById('btnFsClose'),
+        fsLivePttBanner: document.getElementById('fsLivePttBanner'),
+        fsLivePttText: document.getElementById('fsLivePttText'),
         floatingFeed: document.getElementById('floatingFeed'),
 
         fsChatDrawer: document.getElementById('fsChatDrawer'),
@@ -2671,7 +2784,6 @@
         btnFsCancelReply: document.getElementById('btnFsCancelReply'),
         fsChatForm: document.getElementById('fsChatForm'),
         fsChatInput: document.getElementById('fsChatInput'),
-        btnFsDrawerPtt: document.getElementById('btnFsDrawerPtt'),
 
         tapSeekLeft: document.getElementById('tapSeekLeft'),
         tapSeekRight: document.getElementById('tapSeekRight'),
@@ -2721,8 +2833,6 @@
         voiceMuteLabel: document.getElementById('voiceMuteLabel'),
         btnVoiceDeafen: document.getElementById('btnVoiceDeafen'),
         voiceDeafenLabel: document.getElementById('voiceDeafenLabel'),
-        btnToggleDucking: document.getElementById('btnToggleDucking'),
-        duckingLabel: document.getElementById('duckingLabel'),
         btnMainPtt: document.getElementById('btnMainPtt'),
         mainPttLabel: document.getElementById('mainPttLabel'),
         voiceVolumeRow: document.getElementById('voiceVolumeRow'),
@@ -2739,8 +2849,8 @@
         btnCancelReply: document.getElementById('btnCancelReply'),
         chatForm: document.getElementById('chatForm'),
         chatInput: document.getElementById('chatInput'),
-        btnChatPtt: document.getElementById('btnChatPtt'),
         membersPanel: document.getElementById('membersPanel'),
+        iosHomeGuide: document.getElementById('iosHomeGuide'),
 
         roomRoleMeta: document.getElementById('roomRoleMeta'),
         roomIdleView: document.getElementById('roomIdleView'),
@@ -2956,54 +3066,7 @@
       }
 
       /* -----------------------------------------------------------------------
-         6. АВТОПРИГЛУШЕНИЕ ВИДЕО (AUDIO DUCKING ПРИ РЕЧИ И РАЦИИ)
-         ----------------------------------------------------------------------- */
-      function setMovieDucking(active) {
-        if (!state.autoDucking) {
-          if (state.isMovieDucked) restoreMovieVolume();
-          return;
-        }
-        // На стороне зрителя приглушаем видео свободно; на раздающем приглушаем аккуратно, чтобы не глушить стрим
-        if (active) {
-          clearTimeout(state.duckReleaseTimer);
-          if (!state.isMovieDucked && !el.video.muted && state.userMovieVolume > 0.25) {
-            state.isMovieDucked = true;
-            const duckLevel = state.mode === 'broadcaster'
-              ? Math.max(0.45, state.userMovieVolume * 0.55)
-              : Math.max(0.18, state.userMovieVolume * 0.28);
-            el.video.volume = duckLevel;
-          }
-        } else if (state.isMovieDucked) {
-          clearTimeout(state.duckReleaseTimer);
-          state.duckReleaseTimer = setTimeout(() => {
-            restoreMovieVolume();
-          }, 550);
-        }
-      }
-
-      function restoreMovieVolume() {
-        state.isMovieDucked = false;
-        if (!el.video.muted) {
-          el.video.volume = state.userMovieVolume;
-        }
-      }
-
-      function updateDuckingFromSpeech() {
-        if (!state.autoDucking) {
-          setMovieDucking(false);
-          return;
-        }
-        let someoneTalking = Boolean(state.activeClipAudio && !state.activeClipAudio.paused);
-        if (!someoneTalking && !state.voiceDeafened) {
-          for (const entry of state.peers.values()) {
-            if (entry.speaking) { someoneTalking = true; break; }
-          }
-        }
-        setMovieDucking(someoneTalking);
-      }
-
-      /* -----------------------------------------------------------------------
-         7. ПОЛНОЭКРАННЫЙ РЕЖИМ И ОВЕРЛЕЙ ЧАТА (СТИЛЬ RAVE)
+         6. ПОЛНОЭКРАННЫЙ РЕЖИМ И ОВЕРЛЕЙ ЧАТА (СТИЛЬ RAVE)
          ----------------------------------------------------------------------- */
       function showFsHudTemporarily() {
         if (!state.isFullscreen) return;
@@ -3012,11 +3075,11 @@
         el.cinemaStage.classList.remove('hud-hidden');
         clearTimeout(state.fsHudHideTimer);
 
-        // Не скрываем HUD, пока пользователь держит рацию, тянет ползунок или держит открытой шторку чата
-        if (state.fsDrawerOpen || state.pttRecording || state.isDraggingSeek) return;
+        // Не скрываем HUD, пока пользователь держит рацию, тянет ползунок или открыт чат
+        if (state.fsDrawerOpen || state.pttPressed || state.isDraggingSeek) return;
 
         state.fsHudHideTimer = setTimeout(() => {
-          if (state.isFullscreen && !state.fsDrawerOpen && !state.pttRecording && !state.isDraggingSeek) {
+          if (state.isFullscreen && !state.fsDrawerOpen && !state.pttPressed && !state.isDraggingSeek) {
             state.fsHudVisible = false;
             el.cinemaStage.classList.remove('hud-visible');
             el.cinemaStage.classList.add('hud-hidden');
@@ -3136,16 +3199,9 @@
         nm.textContent = msg.name;
         head.appendChild(nm);
 
-        if (msg.kind === 'voice') {
-          const tag = document.createElement('span');
-          tag.className = 'float-bubble-tag';
-          tag.textContent = `Рация · ${formatTime(msg.durationSec || 1)}`;
-          head.appendChild(tag);
-        }
-
         const txt = document.createElement('div');
         txt.className = 'float-bubble-text';
-        txt.textContent = msg.kind === 'voice' ? 'Голосовое сообщение' : msg.text;
+        txt.textContent = msg.text;
 
         body.append(head, txt);
         bubble.append(av, body);
@@ -3476,7 +3532,9 @@
           try { if (entry.dataConn) entry.dataConn.close(); } catch (_) {}
         }
         state.peers.clear();
+        state.pttLivePeers.clear();
         state.roster = [];
+        updateLivePttBanner();
 
         if (state.activeIncomingMovieCall) {
           try { state.activeIncomingMovieCall.close(); } catch (_) {}
@@ -3644,7 +3702,7 @@
             broadcastPlaybackState();
             callPeerWithCurrentVideo(remoteId);
           }
-          if (state.inVoice && state.localVoiceStream) {
+          if (state.localVoiceStream && (state.inVoice || state.voiceMode === 'ptt')) {
             callPeerWithVoice(remoteId);
           }
 
@@ -3690,7 +3748,9 @@
           try { if (entry.voiceCall) entry.voiceCall.close(); } catch (_) {}
         }
         removeRemoteVoiceAudio(remoteId);
+        state.pttLivePeers.delete(remoteId);
         state.peers.delete(remoteId);
+        updateLivePttBanner();
       }
 
       function sendToConn(conn, data) {
@@ -3834,11 +3894,26 @@
               entry.voiceMuted = Boolean(msg.voiceMuted);
               if (!entry.inVoice) {
                 entry.speaking = false;
+                state.pttLivePeers.delete(remoteId);
                 removeRemoteVoiceAudio(remoteId);
+                updateLivePttBanner();
               }
               rebuildRosterAndRender(true);
-              updateDuckingFromSpeech();
             }
+            break;
+
+          case 'ptt-live':
+            // Друг зажал или отпустил рацию в реальном времени
+            if (msg.active) {
+              state.pttLivePeers.add(remoteId);
+              if (entry) entry.speaking = true;
+            } else {
+              state.pttLivePeers.delete(remoteId);
+              if (entry) entry.speaking = false;
+            }
+            if (state.isRoomHost) broadcastData({ type: 'ptt-live', active: Boolean(msg.active), actorName: (entry && entry.profile ? entry.profile.name : 'Друг'), originPeerId: remoteId }, remoteId);
+            updateLivePttBanner(msg.actorName);
+            rebuildRosterAndRender(false);
             break;
 
           case 'chat-msg':
@@ -4103,7 +4178,7 @@
       }
 
       /* -----------------------------------------------------------------------
-         11. ГОЛОСОВОЙ КАНАЛ (МИКРОФОН + DEAFEN + ГРОМКОСТЬ + АВТОПРИГЛУШЕНИЕ)
+         11. ГОЛОСОВОЙ КАНАЛ И ЖИВАЯ РАЦИЯ (PUSH-TO-TALK В РЕАЛЬНОМ ВРЕМЕНИ)
          ----------------------------------------------------------------------- */
       function ensureVoiceAudioCtx() {
         if (!state.voiceAudioCtx) {
@@ -4146,7 +4221,8 @@
             const speakingNow = (sum / item.data.length) > 18;
 
             if (key === 'self') {
-              const effective = state.inVoice && !state.voiceMuted && speakingNow;
+              const micLive = state.localVoiceStream && state.localVoiceStream.getAudioTracks().some((t) => t.enabled);
+              const effective = Boolean(micLive && (state.pttPressed || speakingNow));
               if (state.mySpeaking !== effective) {
                 state.mySpeaking = effective;
                 renderHeaderProfile();
@@ -4154,54 +4230,81 @@
               }
             } else {
               const entry = state.peers.get(key);
-              if (entry && entry.speaking !== speakingNow) {
-                entry.speaking = speakingNow;
+              const effectiveRemote = Boolean(speakingNow || state.pttLivePeers.has(key));
+              if (entry && entry.speaking !== effectiveRemote) {
+                entry.speaking = effectiveRemote;
                 changed = true;
               }
             }
           }
 
-          if (changed) {
-            rebuildRosterAndRender(false);
-            updateDuckingFromSpeech();
-          }
+          if (changed) rebuildRosterAndRender(false);
         }, 160);
       }
 
-      async function joinVoiceChat() {
+      // Общая инициализация микрофона (используется и для «Войти в голос», и для живой «Рации»)
+      async function ensureLocalVoiceStream(targetMode) {
         showVoiceError('');
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           showVoiceError('Микрофон недоступен (требуется HTTPS).');
-          return;
+          return false;
         }
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({
-            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-            video: false
-          });
-          state.localVoiceStream = stream;
-          state.inVoice = true;
+
+        if (!state.localVoiceStream) {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+              audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+              video: false
+            });
+            state.localVoiceStream = stream;
+            attachVoiceMeter('self', stream);
+            unlockAllRemoteVoiceAudios();
+          } catch (_) {
+            showVoiceError('Нет доступа к микрофону. Разрешите микрофон в настройках браузера.');
+            return false;
+          }
+        }
+
+        const wasInVoice = state.inVoice;
+        state.inVoice = true;
+        state.voiceMode = targetMode;
+
+        if (targetMode === 'open') {
           state.voiceMuted = false;
-
-          attachVoiceMeter('self', stream);
-          unlockAllRemoteVoiceAudios();
-
-          for (const remoteId of state.peers.keys()) callPeerWithVoice(remoteId);
-          broadcastData({ type: 'voice-state', inVoice: true, voiceMuted: false });
-          updateVoiceUI();
-          rebuildRosterAndRender(true);
-          showHud('Вы в голосовом чате');
-        } catch (_) {
-          showVoiceError('Нет доступа к микрофону. Разрешите микрофон в браузере.');
+          for (const track of state.localVoiceStream.getAudioTracks()) track.enabled = true;
+        } else {
+          // В режиме рации микрофон выключен по умолчанию и включается в реальном времени только пока кнопка зажата
+          state.voiceMuted = !state.pttPressed;
+          for (const track of state.localVoiceStream.getAudioTracks()) track.enabled = state.pttPressed;
         }
+
+        if (!wasInVoice) {
+          for (const remoteId of state.peers.keys()) callPeerWithVoice(remoteId);
+        }
+
+        broadcastData({ type: 'voice-state', inVoice: true, voiceMuted: state.voiceMuted });
+        updateVoiceUI();
+        rebuildRosterAndRender(true);
+        return true;
+      }
+
+      async function joinVoiceChat() {
+        const ok = await ensureLocalVoiceStream('open');
+        if (ok) showHud('Вы в голосовом чате');
       }
 
       function leaveVoiceChat(silent = false) {
+        if (state.pttPressed) {
+          state.pttPressed = false;
+          broadcastData({ type: 'ptt-live', active: false });
+        }
+
         if (state.localVoiceStream) {
           for (const track of state.localVoiceStream.getTracks()) track.stop();
           state.localVoiceStream = null;
         }
         state.voiceAnalyzers.delete('self');
+        state.voiceMode = 'off';
         state.inVoice = false;
         state.voiceMuted = false;
         state.mySpeaking = false;
@@ -4219,13 +4322,19 @@
         }
         renderHeaderProfile();
         updateVoiceUI();
+        updateLivePttBanner();
         rebuildRosterAndRender(!silent);
-        updateDuckingFromSpeech();
       }
 
       function toggleVoiceMute() {
         if (!state.inVoice || !state.localVoiceStream) return;
-        state.voiceMuted = !state.voiceMuted;
+        if (state.voiceMode === 'ptt') {
+          // Переключаемся из режима рации в постоянный открытый микрофон
+          state.voiceMode = 'open';
+          state.voiceMuted = false;
+        } else {
+          state.voiceMuted = !state.voiceMuted;
+        }
         for (const track of state.localVoiceStream.getAudioTracks()) track.enabled = !state.voiceMuted;
         if (state.voiceMuted) state.mySpeaking = false;
         broadcastData({ type: 'voice-state', inVoice: true, voiceMuted: state.voiceMuted });
@@ -4240,11 +4349,7 @@
         for (const audio of state.remoteVoiceEls.values()) {
           audio.muted = state.voiceDeafened;
         }
-        if (state.voiceDeafened && state.activeClipAudio) {
-          state.activeClipAudio.pause();
-        }
         updateVoiceUI();
-        updateDuckingFromSpeech();
         showHud(state.voiceDeafened ? 'Звук собеседников выключен' : 'Звук собеседников включен');
       }
 
@@ -4281,7 +4386,9 @@
         });
         call.on('close', () => {
           if (entry && entry.voiceCall === call) entry.voiceCall = null;
+          state.pttLivePeers.delete(remoteId);
           removeRemoteVoiceAudio(remoteId);
+          updateLivePttBanner();
           rebuildRosterAndRender(false);
         });
       }
@@ -4317,7 +4424,6 @@
         }
         state.voiceAnalyzers.delete(peerId);
         updateVoiceUI();
-        updateDuckingFromSpeech();
       }
 
       function unlockAllRemoteVoiceAudios() {
@@ -4330,9 +4436,30 @@
         if (!anyBlocked) el.btnUnlockVoiceAudio.classList.add('hidden');
       }
 
+      function updateLivePttBanner(explicitName) {
+        const activeNames = [];
+        if (state.pttPressed) activeNames.push('Вы (рация)');
+        for (const peerId of state.pttLivePeers) {
+          const entry = state.peers.get(peerId);
+          activeNames.push(entry && entry.profile ? entry.profile.name : (explicitName || 'Друг'));
+        }
+
+        if (activeNames.length > 0) {
+          el.fsLivePttText.textContent = activeNames.length === 1 && state.pttPressed
+            ? 'Вы в эфире (рация)…'
+            : `${activeNames.join(', ')} в эфире`;
+          el.fsLivePttBanner.classList.remove('hidden');
+        } else {
+          el.fsLivePttBanner.classList.add('hidden');
+        }
+      }
+
       function updateVoiceUI() {
         const hasRemoteAudio = state.remoteVoiceEls.size > 0;
-        if (state.inVoice) {
+        const isOpenVoice = state.inVoice && state.voiceMode === 'open';
+        const isPttArmed = state.inVoice && state.voiceMode === 'ptt';
+
+        if (isOpenVoice) {
           el.voiceStatusText.textContent = state.voiceMuted ? 'Микрофон выкл' : 'В голосе';
           el.voiceStatusText.style.color = state.voiceMuted ? 'var(--text-secondary)' : 'var(--status-ok)';
           el.btnJoinVoice.className = 'btn btn-danger btn-sm span-2';
@@ -4349,6 +4476,17 @@
           el.btnFsVoiceMute.classList.remove('hidden');
           el.fsVoiceMuteLabel.textContent = state.voiceMuted ? 'Мик выкл' : 'Мик вкл';
           el.btnFsVoiceMute.classList.toggle('recording', state.voiceMuted);
+        } else if (isPttArmed) {
+          el.voiceStatusText.textContent = state.pttPressed ? 'В эфире (рация)' : 'Рация готова';
+          el.voiceStatusText.style.color = state.pttPressed ? 'var(--status-ok)' : 'var(--accent)';
+          el.btnJoinVoice.className = 'btn btn-soft btn-sm span-2';
+          el.voiceJoinLabel.textContent = 'Войти в голос';
+
+          el.btnVoiceMute.classList.add('hidden');
+          el.btnVoiceDeafen.classList.remove('hidden');
+          el.btnVoiceDeafen.className = state.voiceDeafened ? 'btn btn-danger btn-sm span-2' : 'btn btn-sm span-2';
+          el.voiceDeafenLabel.textContent = state.voiceDeafened ? 'Друзья выкл' : 'Друзья вкл';
+          el.btnFsVoiceMute.classList.add('hidden');
         } else {
           el.voiceStatusText.textContent = hasRemoteAudio ? 'Слушаете друзей' : 'Не в голосе';
           el.voiceStatusText.style.color = 'var(--text-muted)';
@@ -4365,142 +4503,69 @@
         }
 
         el.voiceVolumeRow.classList.toggle('hidden', !state.inVoice && !hasRemoteAudio);
-        el.duckingLabel.textContent = `Автоприглушение видео: ${state.autoDucking ? 'Вкл' : 'Выкл'}`;
+
+        // Внешний вид кнопок живой рации
+        const pttBtns = [el.btnMainPtt, el.btnFsPtt];
+        for (const b of pttBtns) b.classList.toggle('recording', state.pttPressed);
+        el.mainPttLabel.textContent = state.pttPressed ? 'В эфире — говорите…' : 'Рация: зажми и говори';
+        el.fsPttLabel.textContent = state.pttPressed ? 'В эфире' : 'Рация';
       }
 
       /* -----------------------------------------------------------------------
-         12. РЕЖИМ РАЦИИ (PUSH-TO-TALK: ЗАЖАЛ — СКАЗАЛ — ПРИЛЕТЕЛО И ПРОИГРАЛОСЬ)
+         12. ЖИВАЯ РАЦИЯ В РЕАЛЬНОМ ВРЕМЕНИ (ЗАЖАЛ — СРАЗУ СЛЫШНО, ОТПУСТИЛ — ТИШИНА)
          ----------------------------------------------------------------------- */
-      function pickSupportedAudioMime() {
-        if (typeof window.MediaRecorder !== 'function') return '';
-        const candidates = [
-          'audio/webm;codecs=opus',
-          'audio/mp4',
-          'audio/webm',
-          'audio/ogg;codecs=opus'
-        ];
-        for (const mime of candidates) {
-          if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(mime)) return mime;
-        }
-        return '';
-      }
-
-      function setPttVisualState(active, sec = 0) {
-        const allBtns = [el.btnMainPtt, el.btnChatPtt, el.btnFsDrawerPtt, el.btnFsPtt];
-        for (const b of allBtns) b.classList.toggle('recording', active);
-
-        el.mainPttLabel.textContent = active ? `Говорите… ${formatTime(sec)} (отпустите)` : 'Рация: зажми и скажи';
-        el.fsPttLabel.textContent = active ? formatTime(sec) : 'Рация';
-      }
-
-      async function startPttRecording() {
-        if (state.pttRecording) return;
-        showVoiceError('');
-
-        if (typeof window.MediaRecorder !== 'function' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showVoiceError('Запись рации не поддерживается в этом браузере или без HTTPS.');
-          return;
-        }
-
-        try {
-          let recordStream = null;
-          if (state.localVoiceStream && state.localVoiceStream.getAudioTracks().some((t) => t.readyState === 'live')) {
-            recordStream = new MediaStream(state.localVoiceStream.getAudioTracks().map((t) => t.clone()));
-            state.pttTempStream = recordStream;
-          } else {
-            recordStream = await navigator.mediaDevices.getUserMedia({
-              audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-              video: false
-            });
-            state.pttTempStream = recordStream;
-          }
-
-          const mime = pickSupportedAudioMime();
-          const recorder = mime
-            ? new MediaRecorder(recordStream, { mimeType: mime, audioBitsPerSecond: 32000 })
-            : new MediaRecorder(recordStream);
-
-          state.pttRecorder = recorder;
-          state.pttChunks = [];
-          state.pttRecording = true;
-          state.pttStartedAt = Date.now();
-
-          setPttVisualState(true, 0);
-          showFsHudTemporarily();
-
-          recorder.ondataavailable = (ev) => {
-            if (ev.data && ev.data.size > 0) state.pttChunks.push(ev.data);
-          };
-
-          recorder.onstop = () => {
-            const elapsedMs = Date.now() - state.pttStartedAt;
-            const chunks = state.pttChunks.slice();
-            cleanupPttMedia();
-
-            if (elapsedMs < 350 || chunks.length === 0) {
-              showHud('Удерживайте кнопку рации, пока говорите');
-              return;
-            }
-
-            const blob = new Blob(chunks, { type: recorder.mimeType || mime || 'audio/webm' });
-            if (blob.size > 260000) {
-              showHud('Голосовое слишком длинное — сократите до 15 сек');
-              return;
-            }
-
-            const reader = new FileReader();
-            reader.onloadend = () => {
-              if (typeof reader.result !== 'string') return;
-              const durationSec = Math.max(1, Math.round(elapsedMs / 1000));
-              sendVoiceClipMessage(reader.result, durationSec);
-            };
-            reader.readAsDataURL(blob);
-          };
-
-          recorder.start();
-
-          state.pttTimerInterval = setInterval(() => {
-            if (!state.pttRecording) return;
-            const sec = Math.floor((Date.now() - state.pttStartedAt) / 1000);
-            setPttVisualState(true, sec);
-          }, 250);
-
-          // Максимум 18 секунд на одну реплику в рацию
-          state.pttMaxTimeout = setTimeout(() => {
-            stopPttRecording();
-          }, 18000);
-        } catch (_) {
-          cleanupPttMedia();
-          showVoiceError('Не удалось включить микрофон для рации.');
-        }
-      }
-
-      function stopPttRecording() {
-        if (!state.pttRecording) return;
-        state.pttRecording = false;
-        clearInterval(state.pttTimerInterval);
-        clearTimeout(state.pttMaxTimeout);
-        setPttVisualState(false, 0);
-
-        if (state.pttRecorder && state.pttRecorder.state !== 'inactive') {
-          try { state.pttRecorder.stop(); } catch (_) { cleanupPttMedia(); }
-        } else {
-          cleanupPttMedia();
-        }
+      async function pressLivePtt() {
+        if (state.pttPressed) return;
+        state.pttPressed = true;
+        updateVoiceUI();
         showFsHudTemporarily();
+
+        // Если микрофон еще не был активирован — запрашиваем его и сразу открываем WebRTC-аудиоканал в режиме рации
+        if (!state.localVoiceStream) {
+          const ok = await ensureLocalVoiceStream('ptt');
+          if (!ok) {
+            state.pttPressed = false;
+            updateVoiceUI();
+            return;
+          }
+          // Если пока браузер спрашивал разрешение на микрофон, пользователь уже отпустил палец
+          if (!state.pttPressed) {
+            showHud('Рация готова — зажмите и говорите');
+            updateVoiceUI();
+            return;
+          }
+        }
+
+        // Мгновенно включаем живой звук микрофона в эфир
+        for (const track of state.localVoiceStream.getAudioTracks()) track.enabled = true;
+        state.mySpeaking = true;
+        renderHeaderProfile();
+        broadcastData({ type: 'voice-state', inVoice: true, voiceMuted: false });
+        broadcastData({ type: 'ptt-live', active: true });
+        updateVoiceUI();
+        updateLivePttBanner();
+        rebuildRosterAndRender(false);
       }
 
-      function cleanupPttMedia() {
-        state.pttRecording = false;
-        clearInterval(state.pttTimerInterval);
-        clearTimeout(state.pttMaxTimeout);
-        setPttVisualState(false, 0);
-        if (state.pttTempStream) {
-          for (const t of state.pttTempStream.getTracks()) t.stop();
-          state.pttTempStream = null;
+      function releaseLivePtt() {
+        if (!state.pttPressed) return;
+        state.pttPressed = false;
+
+        if (state.localVoiceStream) {
+          // В режиме рации или если микрофон в голосовом чате был выключен — мгновенно глушим трек
+          if (state.voiceMode === 'ptt' || state.voiceMuted) {
+            for (const track of state.localVoiceStream.getAudioTracks()) track.enabled = false;
+            state.mySpeaking = false;
+            broadcastData({ type: 'voice-state', inVoice: true, voiceMuted: true });
+          }
         }
-        state.pttRecorder = null;
-        state.pttChunks = [];
+
+        broadcastData({ type: 'ptt-live', active: false });
+        renderHeaderProfile();
+        updateVoiceUI();
+        updateLivePttBanner();
+        rebuildRosterAndRender(false);
+        showFsHudTemporarily();
       }
 
       function bindPttButton(buttonEl) {
@@ -4509,60 +4574,18 @@
           if (buttonEl.setPointerCapture) {
             try { buttonEl.setPointerCapture(e.pointerId); } catch (_) {}
           }
-          startPttRecording();
+          pressLivePtt();
         });
         buttonEl.addEventListener('pointerup', (e) => {
           e.preventDefault();
-          stopPttRecording();
+          releaseLivePtt();
         });
-        buttonEl.addEventListener('pointercancel', () => stopPttRecording());
+        buttonEl.addEventListener('pointercancel', () => releaseLivePtt());
         buttonEl.addEventListener('contextmenu', (e) => e.preventDefault());
       }
 
-      function playVoiceClip(msg) {
-        if (!msg || !msg.audioData) return;
-
-        // Повторный клик по играющему голосовому — пауза
-        if (state.activeClipAudio && state.activeClipMsgId === msg.id && !state.activeClipAudio.paused) {
-          state.activeClipAudio.pause();
-          state.activeClipAudio = null;
-          state.activeClipMsgId = null;
-          updateDuckingFromSpeech();
-          renderAllChatMessages(false);
-          return;
-        }
-
-        if (state.activeClipAudio) {
-          try { state.activeClipAudio.pause(); } catch (_) {}
-        }
-
-        const audio = new Audio(msg.audioData);
-        audio.volume = state.voiceVolume;
-        state.activeClipAudio = audio;
-        state.activeClipMsgId = msg.id;
-
-        updateDuckingFromSpeech();
-        renderAllChatMessages(false);
-
-        const finish = () => {
-          if (state.activeClipAudio === audio) {
-            state.activeClipAudio = null;
-            state.activeClipMsgId = null;
-            updateDuckingFromSpeech();
-            renderAllChatMessages(false);
-          }
-        };
-
-        audio.addEventListener('ended', finish);
-        audio.addEventListener('error', finish);
-        audio.play().catch(() => {
-          finish();
-          showHud('Нажмите на голосовое в чате, чтобы прослушать');
-        });
-      }
-
       /* -----------------------------------------------------------------------
-         13. ТЕКСТОВЫЙ ЧАТ, ГОЛОСОВЫЕ КЛИПЫ, ОТВЕТЫ И РЕАКЦИИ (СИНХРОН В 2 СПИСКА)
+         13. ТЕКСТОВЫЙ ЧАТ, ОТВЕТЫ И РЕАКЦИИ (СИНХРОН В ОБЫЧНОМ И ПОЛНОМ ЭКРАНЕ)
          ----------------------------------------------------------------------- */
       function addSystemChatMessage(text) {
         const sysMsg = {
@@ -4599,40 +4622,12 @@
         clearReplyTarget();
       }
 
-      function sendVoiceClipMessage(audioData, durationSec) {
-        const message = {
-          id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-          kind: 'voice',
-          senderUid: state.profile.uid,
-          name: state.profile.name,
-          color: state.profile.color,
-          avatar: state.profile.avatar,
-          isAdmin: isSelfAdmin(),
-          text: `Голосовое (${formatTime(durationSec)})`,
-          audioData,
-          durationSec,
-          time: Date.now(),
-          replyTo: state.replyTarget ? { ...state.replyTarget } : null,
-          reactions: {}
-        };
-
-        receiveChatMessage(message, true);
-        broadcastData({ type: 'chat-msg', message });
-        clearReplyTarget();
-        showHud('Отправлено в рацию');
-      }
-
       function receiveChatMessage(message, isLocal = false) {
         if (state.messages.some((m) => m.id === message.id)) return;
         state.messages.push(message);
         if (state.messages.length > 150) state.messages.shift();
 
         renderAllChatMessages(true);
-
-        // Если прилетело голосовое по рации от друга — автоматически проигрываем (как настоящая рация!) с приглушением фильма
-        if (!isLocal && message.kind === 'voice' && !state.voiceDeafened) {
-          playVoiceClip(message);
-        }
 
         // В полноэкранном режиме красиво показываем прилетающее сообщение поверх видео, если шторка чата закрыта
         if (!isLocal && state.isFullscreen && !state.fsDrawerOpen) {
@@ -4648,7 +4643,7 @@
           state.unreadChatCount++;
           updateChatTabBadges();
           if (!state.isFullscreen) {
-            showHud(message.kind === 'voice' ? `${message.name} (рация)` : `${message.name}: ${message.text.slice(0, 40)}`);
+            showHud(`${message.name}: ${message.text.slice(0, 40)}`);
           }
         }
       }
@@ -4750,38 +4745,10 @@
           body.appendChild(quote);
         }
 
-        if (msg.kind === 'voice' && msg.audioData) {
-          const clipBox = document.createElement('div');
-          clipBox.className = 'voice-clip-box';
-
-          const isPlayingThis = state.activeClipMsgId === msg.id && state.activeClipAudio && !state.activeClipAudio.paused;
-          const playBtn = document.createElement('button');
-          playBtn.type = 'button';
-          playBtn.className = 'voice-clip-play';
-          playBtn.setAttribute('aria-label', isPlayingThis ? 'Пауза' : 'Прослушать голосовое');
-          playBtn.innerHTML = isPlayingThis
-            ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
-            : '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
-          playBtn.addEventListener('click', () => playVoiceClip(msg));
-
-          const info = document.createElement('div');
-          info.className = 'voice-clip-info';
-          const lbl = document.createElement('span');
-          lbl.className = 'voice-clip-label';
-          lbl.textContent = isPlayingThis ? 'Играет…' : 'Рация';
-          const dur = document.createElement('span');
-          dur.className = 'voice-clip-dur';
-          dur.textContent = formatTime(msg.durationSec || 1);
-          info.append(lbl, dur);
-
-          clipBox.append(playBtn, info);
-          body.appendChild(clipBox);
-        } else {
-          const textEl = document.createElement('p');
-          textEl.className = 'chat-text';
-          textEl.textContent = msg.text;
-          body.appendChild(textEl);
-        }
+        const textEl = document.createElement('p');
+        textEl.className = 'chat-text';
+        textEl.textContent = msg.text;
+        body.appendChild(textEl);
 
         const footer = document.createElement('div');
         footer.className = 'chat-msg-footer';
@@ -4837,7 +4804,7 @@
         if (state.messages.length === 0) {
           const empty = document.createElement('div');
           empty.className = 'chat-empty';
-          empty.textContent = 'Пишите сообщения, ставьте реакции или зажмите кнопку микрофона для быстрой рации.';
+          empty.textContent = 'Пишите сообщения, отвечайте на реплики и ставьте реакции. Для голоса в реальном времени зажмите кнопку «Рация».';
           containerEl.appendChild(empty);
           return;
         }
@@ -5130,15 +5097,15 @@
       el.btnCloseFsDrawer.addEventListener('click', () => setFsDrawerOpen(false));
       el.btnFsVoiceMute.addEventListener('click', toggleVoiceMute);
 
-      // Привязываем все 4 кнопки рации (панель голоса, обычный чат, верхний HUD и шторка чата в полном экране)
-      [el.btnMainPtt, el.btnChatPtt, el.btnFsPtt, el.btnFsDrawerPtt].forEach(bindPttButton);
+      // Привязываем кнопки живой рации (в панели голоса и прямо в полноэкранном режиме)
+      [el.btnMainPtt, el.btnFsPtt].forEach(bindPttButton);
 
       // Громкость видео
       el.volumeSlider.addEventListener('input', () => {
         const val = Number(el.volumeSlider.value);
         state.userMovieVolume = val;
         el.video.muted = val === 0;
-        if (!state.isMovieDucked) el.video.volume = val;
+        el.video.volume = val;
         if (val > 0) state.lastVolume = val;
         updateTransportUI(true);
       });
@@ -5147,7 +5114,7 @@
         if (el.video.muted || state.userMovieVolume === 0) {
           el.video.muted = false;
           state.userMovieVolume = state.lastVolume > 0 ? state.lastVolume : 1;
-          el.video.volume = state.isMovieDucked ? Math.max(0.2, state.userMovieVolume * 0.3) : state.userMovieVolume;
+          el.video.volume = state.userMovieVolume;
           el.volumeSlider.value = String(state.userMovieVolume);
         } else {
           state.lastVolume = state.userMovieVolume || 1;
@@ -5167,24 +5134,17 @@
         showHud('Качество потока обновлено');
       });
 
-      // Голос, Deafen и Автоприглушение
+      // Голос и Deafen
       el.btnJoinVoice.addEventListener('click', () => {
-        if (state.inVoice) leaveVoiceChat(false);
+        if (state.inVoice && state.voiceMode === 'open') leaveVoiceChat(false);
         else joinVoiceChat();
       });
       el.btnVoiceMute.addEventListener('click', toggleVoiceMute);
       el.btnVoiceDeafen.addEventListener('click', toggleVoiceDeafen);
-      el.btnToggleDucking.addEventListener('click', () => {
-        state.autoDucking = !state.autoDucking;
-        updateVoiceUI();
-        updateDuckingFromSpeech();
-        showHud(state.autoDucking ? 'Автоприглушение видео включено' : 'Автоприглушение видео выключено');
-      });
 
       el.voiceVolumeSlider.addEventListener('input', () => {
         state.voiceVolume = Number(el.voiceVolumeSlider.value);
         for (const audio of state.remoteVoiceEls.values()) audio.volume = state.voiceVolume;
-        if (state.activeClipAudio) state.activeClipAudio.volume = state.voiceVolume;
       });
       el.btnUnlockVoiceAudio.addEventListener('click', unlockAllRemoteVoiceAudios);
 
@@ -5320,10 +5280,16 @@
         unlockAllRemoteVoiceAudios();
       });
 
-      // Горячие клавиши на ПК
+      // Горячие клавиши на ПК (включая удержание V для живой рации)
       document.addEventListener('keydown', (e) => {
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
         if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'button') return;
+
+        if ((e.key === 'v' || e.key === 'V' || e.code === 'KeyV') && !e.repeat) {
+          e.preventDefault();
+          pressLivePtt();
+          return;
+        }
 
         if (e.key === 'Escape' && state.isFullscreen) {
           if (state.fsDrawerOpen) setFsDrawerOpen(false);
@@ -5355,6 +5321,16 @@
         }
       });
 
+      document.addEventListener('keyup', (e) => {
+        if (e.key === 'v' || e.key === 'V' || e.code === 'KeyV') {
+          releaseLivePtt();
+        }
+      });
+
+      window.addEventListener('blur', () => {
+        releaseLivePtt();
+      });
+
       el.brandHomeLink.addEventListener('click', (e) => {
         e.preventDefault();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -5374,6 +5350,13 @@
          17. ИНИЦИАЛИЗАЦИЯ
          ----------------------------------------------------------------------- */
       function init() {
+        // Если уже открыто с экрана «Домой» на iPhone (standalone), скрываем подсказку про Safari
+        const isStandalone = window.navigator.standalone === true ||
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        if (isStandalone && el.iosHomeGuide) {
+          el.iosHomeGuide.classList.add('hidden');
+        }
+
         renderHeaderProfile();
         updateStatusUI('', 'Офлайн');
         updateVoiceUI();

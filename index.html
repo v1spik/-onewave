@@ -2,11 +2,11 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <title>onewave — совместный просмотр видео P2P</title>
-  <meta name="description" content="onewave — однофайловый P2P-кинотеатр с чатом и голосом для совместного просмотра локальных видеофайлов без сервера и регистрации." />
+  <meta name="description" content="onewave — однофайловый P2P-кинотеатр с чатом, рацией и голосом для совместного просмотра локальных видеофайлов без сервера и регистрации." />
   <meta property="og:title" content="onewave — совместный просмотр видео P2P" />
-  <meta property="og:description" content="onewave — однофайловый P2P-кинотеатр с чатом и голосом для совместного просмотра локальных видеофайлов без сервера и регистрации." />
+  <meta property="og:description" content="onewave — однофайловый P2P-кинотеатр с чатом, рацией и голосом для совместного просмотра локальных видеофайлов без сервера и регистрации." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0B0E14" />
@@ -37,7 +37,6 @@
       --text-secondary: #94A3B8;
       --text-muted: #64748B;
 
-      /* Спокойный акцент ночной волны: мягкий небесно-синий с высоким контрастом */
       --accent: #60A5FA;
       --accent-hover: #7BB8FC;
       --accent-soft: rgba(96, 165, 250, 0.14);
@@ -73,7 +72,6 @@
       overflow-x: hidden;
     }
 
-    /* Убираем задержку тапа и случайный двойной зум на iPhone */
     button, input, label, select, textarea {
       touch-action: manipulation;
       font-family: inherit;
@@ -92,7 +90,7 @@
     }
 
     /* =========================================================================
-       2. ВЕРХНЯЯ ПАНЕЛЬ (БЕЗ ТЯЖЕЛОГО BLUR НА ТЕЛЕФОНАХ ДЛЯ ПЛАВНОСТИ iOS)
+       2. ВЕРХНЯЯ ПАНЕЛЬ (КОМПАКТНАЯ И ЧИТАЕМАЯ ДАЖЕ НА 375px)
        ========================================================================= */
     .topbar {
       position: sticky;
@@ -111,14 +109,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      font-size: 18px;
+      gap: 8px;
+      font-size: 17px;
       font-weight: 700;
       letter-spacing: -0.03em;
       color: var(--text-primary);
@@ -128,8 +126,8 @@
     }
 
     .brand-icon {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       color: var(--accent);
       flex-shrink: 0;
     }
@@ -137,7 +135,7 @@
     .topbar-status {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       font-size: 13px;
       color: var(--text-secondary);
       min-width: 0;
@@ -147,7 +145,8 @@
     .status-indicator {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
+      min-width: 0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -181,16 +180,16 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
     .profile-trigger {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      min-height: 40px;
-      padding: 4px 12px 4px 5px;
+      gap: 7px;
+      min-height: 38px;
+      padding: 3px 10px 3px 4px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-subtle);
       background: var(--bg-surface);
@@ -199,8 +198,8 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      max-width: 170px;
-      transition: background-color 0.15s var(--ease-out), border-color 0.15s var(--ease-out);
+      max-width: 156px;
+      transition: background-color 0.14s var(--ease-out), border-color 0.14s var(--ease-out);
     }
 
     .profile-trigger:hover {
@@ -214,37 +213,28 @@
       white-space: nowrap;
     }
 
-    /* Аватарка (переиспользуется в шапке, чате и списке участников) */
+    /* Аватарка */
     .avatar {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: #F8FAFC;
       background: #2563EB;
       overflow: hidden;
       flex-shrink: 0;
       user-select: none;
-      position: relative;
       border: 2px solid transparent;
-      transition: border-color 0.15s var(--ease-out);
+      transition: border-color 0.14s var(--ease-out);
     }
 
-    .avatar.lg {
-      width: 56px;
-      height: 56px;
-      font-size: 20px;
-    }
-
-    .avatar.md {
-      width: 36px;
-      height: 36px;
-      font-size: 13px;
-    }
+    .avatar.sm { width: 24px; height: 24px; font-size: 10px; }
+    .avatar.md { width: 34px; height: 34px; font-size: 13px; }
+    .avatar.lg { width: 56px; height: 56px; font-size: 20px; }
 
     .avatar img {
       width: 100%;
@@ -255,19 +245,19 @@
 
     .avatar.speaking {
       border-color: var(--status-ok);
-      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.25);
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.28);
     }
 
     /* =========================================================================
-       3. ОСНОВНАЯ СЕТКА (ДЕСКТОП: ПЛЕЕР СЛЕВА + ЧАТ/ГОЛОС СПРАВА)
+       3. ОСНОВНАЯ СЕТКА (ПК: ПЛЕЕР СЛЕВА + ГОЛОС/ЧАТ СПРАВА)
        ========================================================================= */
     .app-shell {
       max-width: 1320px;
       margin: 0 auto;
-      padding: 18px 16px 40px;
-      padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+      padding: 18px 16px 36px;
+      padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 360px;
+      grid-template-columns: minmax(0, 1fr) 365px;
       gap: 20px;
       align-items: start;
     }
@@ -276,52 +266,27 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .side-column {
       min-width: 0;
       position: sticky;
-      top: 72px;
+      top: 70px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
     /* =========================================================================
-       4. ПЛЕЕР 16:9, КИНОРЕЖИМ НА iOS И ПАНЕЛЬ УПРАВЛЕНИЯ
+       4. КИНОПЛЕЕР 16:9 И НАСТОЯЩИЙ ПОЛНОЭКРАННЫЙ РЕЖИМ С ОВЕРЛЕЕМ (КАК В RAVE)
        ========================================================================= */
     .cinema-stage {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
       overflow: hidden;
-    }
-
-    /* Полноэкранный кинорежим прямо внутри страницы (сохраняет кнопки -10/+10 и перемотку на iPhone!) */
-    .cinema-stage.theater-fullscreen {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      border-radius: 0;
-      border: none;
-      background: #000000;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    .cinema-stage.theater-fullscreen .video-frame {
-      flex: 1 1 auto;
-      aspect-ratio: auto;
-      height: 100%;
-    }
-
-    .cinema-stage.theater-fullscreen .controls-deck {
-      background: rgba(11, 14, 20, 0.94);
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
     }
 
     .video-frame {
@@ -343,30 +308,366 @@
       transform: translateZ(0);
     }
 
-    /* Зоны двойного тапа влево/вправо на -10/+10 сек для смартфонов */
+    /* Индикаторы двойного тапа влево/вправо (-10/+10 сек) */
     .tap-seek-indicator {
       position: absolute;
       top: 50%;
       transform: translateY(-50%) scale(0.92);
-      z-index: 7;
-      padding: 10px 16px;
+      z-index: 12;
+      padding: 9px 15px;
       border-radius: var(--radius-md);
-      background: rgba(11, 14, 20, 0.82);
+      background: rgba(11, 14, 20, 0.8);
       color: var(--text-primary);
       font-family: var(--font-mono);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.18s var(--ease-out), transform 0.18s var(--ease-out);
+      transition: opacity 0.16s var(--ease-out), transform 0.16s var(--ease-out);
     }
 
-    .tap-seek-indicator.left { left: 14%; }
-    .tap-seek-indicator.right { right: 14%; }
-
+    .tap-seek-indicator.left { left: 12%; }
+    .tap-seek-indicator.right { right: 12%; }
     .tap-seek-indicator.show {
       opacity: 1;
       transform: translateY(-50%) scale(1);
+    }
+
+    /* Верхняя HUD-полоса (видна ТОЛЬКО в полноэкранном режиме, плавно скрывается) */
+    .fs-top-hud {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 26px;
+      background: linear-gradient(180deg, rgba(6, 9, 15, 0.84) 0%, rgba(6, 9, 15, 0.35) 65%, transparent 100%);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: opacity 0.24s var(--ease-out), transform 0.24s var(--ease-out);
+    }
+
+    .fs-top-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .fs-movie-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fs-room-meta {
+      font-size: 12px;
+      color: rgba(226, 232, 240, 0.72);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fs-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Прозрачные спокойные кнопки в оверлее */
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      min-width: 40px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(241, 245, 249, 0.14);
+      background: rgba(11, 14, 20, 0.62);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s var(--ease-out), border-color 0.15s var(--ease-out), transform 0.1s var(--ease-out);
+    }
+
+    .hud-btn:hover {
+      background: rgba(26, 33, 48, 0.85);
+      border-color: rgba(241, 245, 249, 0.28);
+    }
+
+    .hud-btn:active {
+      transform: scale(0.96);
+    }
+
+    .hud-btn.active {
+      background: rgba(96, 165, 250, 0.24);
+      border-color: rgba(96, 165, 250, 0.55);
+      color: #DBEAFE;
+    }
+
+    .hud-btn.recording {
+      background: rgba(248, 113, 113, 0.28);
+      border-color: rgba(248, 113, 113, 0.7);
+      color: #FEE2E2;
+    }
+
+    .hud-btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    /* Всплывающие атмосферные сообщения поверх видео (в полноэкранном режиме, когда шторка чата закрыта) */
+    .floating-feed {
+      position: absolute;
+      left: 14px;
+      bottom: 18px;
+      z-index: 16;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(330px, calc(100% - 28px));
+      pointer-events: none;
+      transition: bottom 0.24s var(--ease-out);
+    }
+
+    .float-bubble {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(11, 14, 20, 0.72);
+      border: 1px solid rgba(241, 245, 249, 0.11);
+      color: var(--text-primary);
+      pointer-events: auto;
+      cursor: pointer;
+      animation: floatIn 0.26s var(--ease-out) forwards;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .float-bubble.fading {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    .float-bubble-body {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .float-bubble-head {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+
+    .float-bubble-name {
+      font-weight: 700;
+      color: #E2E8F0;
+    }
+
+    .float-bubble-tag {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .float-bubble-text {
+      font-size: 13px;
+      color: rgba(241, 245, 249, 0.92);
+      line-height: 1.38;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================================
+       ВЫДВИЖНОЙ ОВЕРЛЕЙ ЧАТА В ПОЛНОЭКРАННОМ РЕЖИМЕ (СТИЛЬ RAVE)
+       — На ПК и в горизонтали на телефоне: плавная полупрозрачная панель справа
+       — На телефоне вертикально: аккуратная нижняя шторка, видео остается сверху!
+       ========================================================================= */
+    .fs-chat-drawer {
+      display: none;
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 340px;
+      max-width: 88vw;
+      z-index: 26;
+      background: rgba(11, 14, 20, 0.78);
+      border-left: 1px solid rgba(241, 245, 249, 0.12);
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      transform: translateX(100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.26s var(--ease-out), opacity 0.22s var(--ease-out);
+    }
+
+    .fs-chat-drawer.open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .fs-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(241, 245, 249, 0.1);
+    }
+
+    .fs-drawer-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .fs-drawer-messages {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .fs-drawer-compose {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-top: 1px solid rgba(241, 245, 249, 0.1);
+      background: rgba(9, 12, 18, 0.84);
+    }
+
+    .fs-drawer-compose .text-input {
+      min-height: 40px;
+      padding: 7px 11px;
+      font-size: 14px;
+      background: rgba(18, 23, 33, 0.85);
+    }
+
+    /* Режим настоящего полного экрана (и на ПК, и на iPhone!) */
+    .cinema-stage.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 100;
+      border-radius: 0;
+      border: none;
+      background: #000000;
+      overflow: hidden;
+    }
+
+    .cinema-stage.is-fullscreen .video-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+    }
+
+    .cinema-stage.is-fullscreen .fs-top-hud {
+      display: flex;
+    }
+
+    .cinema-stage.is-fullscreen .fs-chat-drawer {
+      display: flex;
+    }
+
+    /* В полном экране панель управления парит поверх низа видео и плавно скрывается */
+    .cinema-stage.is-fullscreen .controls-deck {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      border-top: none;
+      background: linear-gradient(0deg, rgba(6, 9, 15, 0.9) 0%, rgba(6, 9, 15, 0.52) 72%, transparent 100%);
+      padding: 28px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+      transition: opacity 0.24s var(--ease-out), transform 0.24s var(--ease-out);
+    }
+
+    .cinema-stage.is-fullscreen.hud-visible .floating-feed {
+      bottom: 136px;
+    }
+
+    .cinema-stage.is-fullscreen.hud-hidden .fs-top-hud {
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+    }
+
+    .cinema-stage.is-fullscreen.hud-hidden .controls-deck {
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+    }
+
+    /* Когда открыт чат в полном экране на ПК, сдвигаем нижнюю панель, чтобы не перекрываться */
+    @media (min-width: 769px) {
+      .cinema-stage.is-fullscreen.drawer-open .controls-deck,
+      .cinema-stage.is-fullscreen.drawer-open .fs-top-hud {
+        right: 340px;
+      }
+    }
+
+    /* На вертикальном телефоне в полном экране (как в Rave!):
+       видео аккуратно занимает верх, а чат выезжает снизу и можно удобно печатать стоя! */
+    @media (max-width: 768px) and (orientation: portrait) {
+      .cinema-stage.is-fullscreen.drawer-open .video-frame {
+        height: 40dvh;
+        bottom: auto;
+      }
+
+      .cinema-stage.is-fullscreen .fs-chat-drawer {
+        top: 40dvh;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-width: 100%;
+        border-left: none;
+        border-top: 1px solid rgba(241, 245, 249, 0.14);
+        background: rgba(11, 14, 20, 0.94);
+        transform: translateY(100%);
+      }
+
+      .cinema-stage.is-fullscreen .fs-chat-drawer.open {
+        transform: translateY(0);
+      }
+
+      .cinema-stage.is-fullscreen.drawer-open .controls-deck {
+        opacity: 0;
+        pointer-events: none;
+      }
     }
 
     /* Оверлей пустого экрана */
@@ -378,10 +679,10 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px;
+      padding: 20px;
       background: radial-gradient(circle at 50% 35%, rgba(26, 35, 52, 0.9), rgba(11, 14, 20, 0.98));
       transition: opacity 0.2s var(--ease-out);
-      z-index: 4;
+      z-index: 6;
     }
 
     .stage-overlay.hidden {
@@ -390,31 +691,31 @@
     }
 
     .overlay-icon {
-      width: 42px;
-      height: 42px;
+      width: 38px;
+      height: 38px;
       color: var(--accent);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .overlay-title {
-      margin: 0 0 8px;
-      font-size: clamp(18px, 2.3vw, 24px);
+      margin: 0 0 6px;
+      font-size: clamp(17px, 2.3vw, 23px);
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text-primary);
       text-wrap: balance;
-      max-width: 500px;
+      max-width: 480px;
     }
 
     .overlay-desc {
-      margin: 0 0 18px;
-      font-size: 14px;
+      margin: 0 0 16px;
+      font-size: 13.5px;
       color: var(--text-secondary);
-      max-width: 450px;
-      line-height: 1.55;
+      max-width: 430px;
+      line-height: 1.5;
     }
 
-    /* Оверлей обхода автоплея со звуком (iOS Safari / Android Chrome) */
+    /* Оверлей запуска со звуком (iOS Safari / Android Chrome) */
     .unlock-overlay {
       position: absolute;
       inset: 0;
@@ -423,9 +724,9 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px;
-      background: linear-gradient(180deg, rgba(7, 10, 16, 0.55) 0%, rgba(7, 10, 16, 0.85) 100%);
-      z-index: 6;
+      padding: 20px;
+      background: linear-gradient(180deg, rgba(7, 10, 16, 0.58) 0%, rgba(7, 10, 16, 0.86) 100%);
+      z-index: 15;
       transition: opacity 0.2s var(--ease-out);
     }
 
@@ -439,8 +740,8 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      min-height: 54px;
-      padding: 14px 26px;
+      min-height: 52px;
+      padding: 12px 24px;
       border: none;
       border-radius: var(--radius-md);
       background: var(--accent);
@@ -449,18 +750,14 @@
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-      transition: transform 0.14s var(--ease-out), background-color 0.14s var(--ease-out);
       white-space: nowrap;
     }
 
-    .unlock-btn:hover { background: var(--accent-hover); }
-    .unlock-btn:active { transform: scale(0.97); }
-
     .unlock-hint {
       margin: 10px 0 0;
-      font-size: 13px;
-      color: rgba(241, 245, 249, 0.84);
-      max-width: 340px;
+      font-size: 12.5px;
+      color: rgba(241, 245, 249, 0.82);
+      max-width: 320px;
     }
 
     /* Короткое HUD-уведомление поверх видео */
@@ -469,13 +766,13 @@
       top: 14px;
       left: 50%;
       transform: translateX(-50%) translateY(-6px);
-      z-index: 8;
-      padding: 8px 14px;
+      z-index: 28;
+      padding: 7px 14px;
       border-radius: var(--radius-sm);
       background: rgba(11, 14, 20, 0.9);
       border: 1px solid var(--border-strong);
       color: var(--text-primary);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       white-space: nowrap;
       max-width: calc(100% - 28px);
@@ -493,18 +790,18 @@
 
     /* Панель управления воспроизведением */
     .controls-deck {
-      padding: 14px 18px 18px;
+      padding: 14px 16px 16px;
       border-top: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .timeline-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       font-size: 13px;
     }
 
@@ -524,7 +821,7 @@
     .timecode {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-primary);
       white-space: nowrap;
       flex-shrink: 0;
@@ -534,10 +831,10 @@
       color: var(--text-muted);
     }
 
-    /* Шкала перемотки на GPU-трансформациях (без пересчета layout при воспроизведении) */
+    /* Шкала перемотки на GPU-трансформациях */
     .seek-wrapper {
       position: relative;
-      height: 36px;
+      height: 34px;
       display: flex;
       align-items: center;
       cursor: pointer;
@@ -555,7 +852,7 @@
       width: 100%;
       height: 6px;
       border-radius: 999px;
-      background: rgba(148, 163, 184, 0.22);
+      background: rgba(148, 163, 184, 0.24);
       overflow: hidden;
     }
 
@@ -604,20 +901,20 @@
     }
 
     /* =========================================================================
-       5. УНИВЕРСАЛЬНЫЕ КНОПКИ И ПОЛЯ ВВОДА
+       5. КНОПКИ И ПОЛЯ ВВОДА
        ========================================================================= */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       min-height: 44px;
-      padding: 9px 16px;
+      padding: 8px 14px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-subtle);
       background: var(--bg-elevated);
       color: var(--text-primary);
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -631,7 +928,7 @@
     }
 
     .btn:active:not(:disabled) {
-      transform: scale(0.98);
+      transform: scale(0.97);
     }
 
     .btn:disabled {
@@ -648,7 +945,6 @@
 
     .btn-accent:hover:not(:disabled) {
       background: var(--accent-hover);
-      border-color: transparent;
     }
 
     .btn-soft {
@@ -673,18 +969,18 @@
     }
 
     .btn-ok {
-      background: rgba(52, 211, 153, 0.15);
-      border-color: rgba(52, 211, 153, 0.36);
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.34);
       color: #6EE7B7;
     }
 
     .btn-ok:hover:not(:disabled) {
-      background: rgba(52, 211, 153, 0.24);
+      background: rgba(52, 211, 153, 0.22);
     }
 
     .btn-danger {
       background: rgba(248, 113, 113, 0.13);
-      border-color: rgba(248, 113, 113, 0.3);
+      border-color: rgba(248, 113, 113, 0.32);
       color: #FCA5A5;
     }
 
@@ -692,29 +988,43 @@
       background: rgba(248, 113, 113, 0.22);
     }
 
+    .btn-ptt {
+      background: rgba(96, 165, 250, 0.12);
+      border: 1px solid rgba(96, 165, 250, 0.32);
+      color: #DBEAFE;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .btn-ptt.recording {
+      background: rgba(248, 113, 113, 0.26);
+      border-color: rgba(248, 113, 113, 0.72);
+      color: #FEE2E2;
+    }
+
     .btn-play {
       min-height: 46px;
-      min-width: 132px;
-      padding: 9px 20px;
-      font-size: 14px;
+      min-width: 120px;
+      padding: 8px 18px;
     }
 
     .btn-skip {
       min-height: 46px;
-      min-width: 90px;
+      min-width: 82px;
       font-variant-numeric: tabular-nums;
     }
 
     .btn-icon-only {
       min-width: 44px;
       min-height: 44px;
-      padding: 9px;
+      padding: 8px;
     }
 
     .btn-sm {
       min-height: 36px;
-      padding: 6px 12px;
-      font-size: 13px;
+      padding: 6px 11px;
+      font-size: 12.5px;
     }
 
     .btn svg {
@@ -726,11 +1036,11 @@
     .volume-group {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
     }
 
     .volume-slider {
-      width: 82px;
+      width: 78px;
       accent-color: var(--accent);
       cursor: pointer;
     }
@@ -744,13 +1054,14 @@
       color: var(--text-primary);
       font-size: 13px;
       cursor: pointer;
+      max-width: 100%;
     }
 
     .text-input {
       flex: 1 1 auto;
       min-width: 0;
       min-height: 44px;
-      padding: 9px 13px;
+      padding: 8px 12px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
       background: var(--bg-input);
@@ -776,12 +1087,12 @@
     }
 
     /* =========================================================================
-       6. ПАНЕЛЬ ГОЛОСА, ЧАТА И УЧАСТНИКОВ (ПРАВАЯ КОЛОНКА НА ПК)
+       6. ГОЛОСОВОЙ ЧАТ, РАЦИЯ, ТЕКСТОВЫЙ ЧАТ И СПИСОК УЧАСТНИКОВ
        ========================================================================= */
     .mobile-tabs {
       display: none;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 4px;
       padding: 4px;
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
@@ -789,8 +1100,8 @@
     }
 
     .tab-btn {
-      min-height: 42px;
-      padding: 8px 6px;
+      min-height: 40px;
+      padding: 6px 6px;
       border: none;
       border-radius: var(--radius-sm);
       background: transparent;
@@ -799,6 +1110,8 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       transition: background-color 0.14s var(--ease-out), color 0.14s var(--ease-out);
     }
 
@@ -811,7 +1124,7 @@
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
-      padding: 14px 16px;
+      padding: 14px 15px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -821,7 +1134,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .voice-title {
@@ -836,14 +1149,14 @@
       white-space: nowrap;
     }
 
-    .voice-actions {
-      display: flex;
-      align-items: center;
+    .voice-controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
-    .voice-actions .btn {
-      flex: 1 1 auto;
+    .voice-controls-grid .span-2 {
+      grid-column: 1 / -1;
     }
 
     .voice-volume-row {
@@ -851,14 +1164,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--text-secondary);
-      padding-top: 2px;
     }
 
     .voice-volume-row input {
       flex: 1 1 auto;
-      max-width: 150px;
+      max-width: 140px;
       accent-color: var(--status-ok);
     }
 
@@ -875,7 +1187,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 4px;
-      padding: 8px;
+      padding: 7px;
       border-bottom: 1px solid var(--border-subtle);
     }
 
@@ -883,13 +1195,13 @@
     .chat-panel {
       display: flex;
       flex-direction: column;
-      height: 440px;
+      height: 430px;
     }
 
     .chat-messages {
       flex: 1 1 auto;
       overflow-y: auto;
-      padding: 14px;
+      padding: 13px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -914,7 +1226,7 @@
 
     .chat-msg {
       display: flex;
-      gap: 10px;
+      gap: 9px;
       align-items: flex-start;
     }
 
@@ -955,7 +1267,7 @@
     .chat-reply-quote {
       padding: 5px 9px;
       border-radius: 6px;
-      background: rgba(148, 163, 184, 0.08);
+      background: rgba(148, 163, 184, 0.09);
       font-size: 12px;
       color: var(--text-secondary);
       white-space: nowrap;
@@ -971,18 +1283,64 @@
 
     .chat-text {
       margin: 0;
-      font-size: 14px;
+      font-size: 13.5px;
       color: #E2E8F0;
       line-height: 1.45;
       word-break: break-word;
       white-space: pre-wrap;
     }
 
+    /* Голосовое сообщение (Рация) внутри чата */
+    .voice-clip-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(96, 165, 250, 0.1);
+      border: 1px solid rgba(96, 165, 250, 0.24);
+      max-width: 240px;
+    }
+
+    .voice-clip-play {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .voice-clip-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .voice-clip-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .voice-clip-dur {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
     .chat-msg-footer {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
       margin-top: 2px;
     }
 
@@ -991,7 +1349,7 @@
       align-items: center;
       gap: 4px;
       min-height: 26px;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 6px;
       border: 1px solid var(--border-subtle);
       background: var(--bg-elevated);
@@ -999,7 +1357,6 @@
       font-size: 12px;
       font-variant-numeric: tabular-nums;
       cursor: pointer;
-      transition: background-color 0.12s var(--ease-out), border-color 0.12s var(--ease-out);
     }
 
     .react-btn.mine {
@@ -1042,16 +1399,12 @@
       line-height: 1;
     }
 
-    .quick-react-emoji:hover {
-      background: var(--bg-hover);
-    }
-
     .chat-reply-banner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 8px 12px;
+      gap: 8px;
+      padding: 7px 12px;
       background: var(--bg-elevated);
       border-top: 1px solid var(--border-subtle);
       font-size: 12px;
@@ -1066,25 +1419,26 @@
 
     .chat-compose {
       display: flex;
-      gap: 8px;
-      padding: 10px 12px;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 10px;
       border-top: 1px solid var(--border-subtle);
       background: var(--bg-surface);
     }
 
     .chat-compose .text-input {
-      min-height: 42px;
-      padding: 8px 12px;
+      min-height: 40px;
+      padding: 7px 11px;
     }
 
-    /* СПИСОК УЧАСТНИКОВ */
+    /* УЧАСТНИКИ */
     .members-panel {
-      padding: 12px 14px;
+      padding: 12px 13px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      min-height: 220px;
-      max-height: 440px;
+      gap: 9px;
+      min-height: 200px;
+      max-height: 430px;
       overflow-y: auto;
     }
 
@@ -1104,7 +1458,7 @@
     }
 
     .member-name {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--text-primary);
       white-space: nowrap;
@@ -1120,39 +1474,33 @@
       text-overflow: ellipsis;
     }
 
-    .member-meta .role-admin {
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .member-meta .voice-live {
-      color: var(--status-ok);
-    }
+    .member-meta .role-admin { color: var(--accent); font-weight: 600; }
+    .member-meta .voice-live { color: var(--status-ok); }
 
     /* =========================================================================
-       7. ПАНЕЛИ КОМНАТЫ И ЗАГРУЗКИ ВИДЕО (ПОД ПЛЕЕРОМ)
+       7. ПАНЕЛИ КОМНАТЫ И ФАЙЛА
        ========================================================================= */
     .workspace-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
+      gap: 16px;
     }
 
     .panel {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
-      padding: 20px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
     }
 
     .panel-header {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .panel-title {
@@ -1173,6 +1521,7 @@
       font-size: 13.5px;
       color: var(--text-secondary);
       line-height: 1.5;
+      overflow-wrap: anywhere;
     }
 
     .divider {
@@ -1184,15 +1533,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
+      gap: 10px;
+      padding: 10px 13px;
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
     }
 
     .room-code-label {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
       display: block;
     }
@@ -1200,15 +1549,15 @@
     .room-code-value {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 600;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
     }
 
     .actions-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
@@ -1222,12 +1571,12 @@
       align-items: stretch;
     }
 
-    .admin-toggle-row {
+    .setting-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 10px 12px;
+      gap: 10px;
+      padding: 9px 11px;
       border-radius: var(--radius-sm);
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
@@ -1242,13 +1591,12 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 6px;
-      padding: 20px 14px;
+      gap: 5px;
+      padding: 18px 14px;
       border-radius: var(--radius-md);
       border: 1px dashed var(--border-strong);
       background: var(--bg-input);
       cursor: pointer;
-      transition: border-color 0.14s var(--ease-out), background-color 0.14s var(--ease-out);
     }
 
     .file-dropzone:hover,
@@ -1287,13 +1635,14 @@
     }
 
     .notice-box {
-      padding: 11px 13px;
+      padding: 10px 12px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-subtle);
       background: var(--bg-elevated);
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-secondary);
       line-height: 1.5;
+      overflow-wrap: anywhere;
     }
 
     .notice-box.warn {
@@ -1308,9 +1657,7 @@
       color: #FECACA;
     }
 
-    /* =========================================================================
-       8. СПРАВКА ПО ФОРМАТАМ И ПОДВАЛ
-       ========================================================================= */
+    /* Справка и подвал */
     .guide-section {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
@@ -1323,10 +1670,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding: 16px 20px;
+      gap: 12px;
+      padding: 15px 18px;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--text-primary);
       user-select: none;
@@ -1342,40 +1689,19 @@
       flex-shrink: 0;
     }
 
-    .guide-section[open] .guide-chevron {
-      transform: rotate(180deg);
-    }
+    .guide-section[open] .guide-chevron { transform: rotate(180deg); }
 
     .guide-body {
-      padding: 16px 20px 20px;
+      padding: 14px 18px 18px;
       border-top: 1px solid var(--border-subtle);
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
+      gap: 16px;
     }
 
-    .guide-col h3 {
-      margin: 0 0 6px;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .guide-col p,
-    .guide-col li {
-      margin: 0;
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      line-height: 1.55;
-    }
-
-    .guide-col ul {
-      margin: 0;
-      padding-left: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
+    .guide-col h3 { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; }
+    .guide-col p, .guide-col li { margin: 0; font-size: 12.5px; color: var(--text-secondary); line-height: 1.55; }
+    .guide-col ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 5px; }
 
     .code-snippet-row {
       margin-top: 8px;
@@ -1400,24 +1726,18 @@
     .footer {
       max-width: 1320px;
       margin: 0 auto;
-      padding: 0 16px 32px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-      font-size: 13px;
+      padding: 0 16px 28px;
+      font-size: 12.5px;
       color: var(--text-muted);
+      text-align: center;
     }
 
-    /* =========================================================================
-       9. МОДАЛЬНОЕ ОКНО ПРОФИЛЯ (АВАТАРКА + НИКНЕЙМ В LOCALSTORAGE)
-       ========================================================================= */
+    /* Модальное окно профиля */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 120;
-      background: rgba(5, 8, 14, 0.78);
+      z-index: 150;
+      background: rgba(5, 8, 14, 0.8);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1426,14 +1746,14 @@
 
     .modal-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 400px;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
-      padding: 22px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
     }
 
@@ -1441,14 +1761,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .modal-title {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 700;
-    }
+    .modal-title { margin: 0; font-size: 17px; font-weight: 700; }
 
     .profile-preview-row {
       display: flex;
@@ -1486,31 +1802,19 @@
     }
 
     /* =========================================================================
-       10. АДАПТАЦИЯ ПОД ТЕЛЕФОНЫ (iOS SAFARI И ANDROID CHROME)
+       8. АДАПТАЦИЯ ПОД СМАРТФОНЫ (375px–1060px): ВЕСЬ ТЕКСТ АККУРАТНО ВМЕЩАЕТСЯ
        ========================================================================= */
     @media (max-width: 1060px) {
       .app-shell {
         grid-template-columns: 1fr;
-        gap: 14px;
-        padding: 12px 12px 28px;
+        gap: 12px;
+        padding: 10px 10px 26px;
       }
 
-      .side-column {
-        position: static;
-      }
-
-      .mobile-tabs {
-        display: grid;
-      }
-
-      /* На мобильных переключаем разделы табами под плеером без лишнего скролла */
-      .mobile-pane-hidden {
-        display: none !important;
-      }
-
-      .chat-panel {
-        height: 360px;
-      }
+      .side-column { position: static; }
+      .mobile-tabs { display: grid; }
+      .mobile-pane-hidden { display: none !important; }
+      .chat-panel { height: 350px; }
     }
 
     @media (max-width: 720px) {
@@ -1519,51 +1823,38 @@
         grid-template-columns: 1fr;
       }
 
-      .topbar {
-        padding: 0 12px;
-      }
-
-      .topbar-inner {
-        height: 50px;
-        gap: 8px;
-      }
-
-      .topbar-hide-sm {
-        display: none;
-      }
+      .topbar { padding: 0 10px; }
+      .topbar-inner { height: 50px; gap: 8px; }
+      .brand { font-size: 15.5px; gap: 6px; }
+      .topbar-hide-sm { display: none; }
 
       .profile-trigger {
-        padding: 4px 8px 4px 4px;
-        max-width: 118px;
+        max-width: 106px;
+        padding: 3px 7px 3px 3px;
+        font-size: 12px;
       }
 
-      .cinema-stage {
-        border-radius: var(--radius-md);
-      }
+      .cinema-stage { border-radius: var(--radius-md); }
+      .controls-deck { padding: 11px 11px 13px; gap: 9px; }
 
-      .controls-deck {
-        padding: 12px 12px 14px;
-        gap: 10px;
-      }
-
-      /* Крупные кнопки под палец: -10с / Пауза / +10с во всю ширину */
       .transport-row {
         flex-direction: column;
         align-items: stretch;
+        gap: 8px;
       }
 
       .transport-primary {
         display: grid;
-        grid-template-columns: 1fr 1.45fr 1fr;
-        gap: 8px;
+        grid-template-columns: 1fr 1.4fr 1fr;
+        gap: 6px;
       }
 
       .btn-play,
       .btn-skip {
         min-width: 0;
-        min-height: 50px;
+        min-height: 48px;
         padding: 8px 6px;
-        font-size: 14px;
+        font-size: 13.5px;
       }
 
       .transport-secondary {
@@ -1571,26 +1862,27 @@
         width: 100%;
       }
 
-      .volume-slider {
-        width: 96px;
-      }
+      .volume-slider { width: 92px; }
+      .panel { padding: 14px; }
+      .join-form { flex-direction: column; }
 
-      .panel {
-        padding: 16px;
-      }
-
-      .join-form {
+      .quality-row,
+      .setting-row {
         flex-direction: column;
+        align-items: stretch;
+        gap: 7px;
       }
 
-      .overlay-title {
-        font-size: 18px;
-      }
+      .overlay-title { font-size: 17px; }
+      .overlay-desc { font-size: 12.5px; margin-bottom: 12px; }
 
-      .overlay-desc {
-        font-size: 13px;
-        margin-bottom: 12px;
-      }
+      .hud-btn-label { display: none; }
+    }
+
+    @media (max-width: 390px) {
+      .topbar-status { display: none; }
+      .profile-trigger { max-width: 96px; }
+      .tab-btn { font-size: 12px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1619,7 +1911,7 @@
       <div class="topbar-status" aria-live="polite">
         <span class="status-indicator">
           <span class="status-dot" id="statusDot"></span>
-          <span id="statusText">Не в комнате</span>
+          <span id="statusText">Офлайн</span>
         </span>
         <span class="meta-sep topbar-hide-sm hidden" id="headerSep1">·</span>
         <span class="topbar-room-code topbar-hide-sm hidden" id="headerRoomCode"></span>
@@ -1628,7 +1920,7 @@
       </div>
 
       <div class="topbar-actions">
-        <button type="button" class="profile-trigger" id="btnOpenProfile" title="Настроить никнейм и аватарку">
+        <button type="button" class="profile-trigger" id="btnOpenProfile" title="Никнейм и аватарка">
           <span class="avatar" id="headerAvatar"></span>
           <span class="profile-trigger-name" id="headerProfileName">Профиль</span>
         </button>
@@ -1643,17 +1935,12 @@
   <main class="app-shell">
 
     <!-- =====================================================================
-         ЛЕВАЯ / ОСНОВНАЯ КОЛОНКА: ПЛЕЕР + КОМНАТА + ФАЙЛ
+         ОСНОВНАЯ КОЛОНКА: КИНОПЛЕЕР (С ПОЛНОЭКРАННЫМ ОВЕРЛЕЕМ) + КОМНАТА + ФАЙЛ
          ===================================================================== -->
     <div class="main-column">
 
-      <!-- Кинотеатральный плеер 16:9 -->
       <section class="cinema-stage" id="cinemaStage" aria-label="Видеоплеер onewave">
         <div class="video-frame" id="videoFrame">
-          <!--
-            playsinline + webkit-playsinline не дают iOS Safari принудительно открывать
-            нативный live-плеер «Трансляция», где не работает перемотка.
-          -->
           <video
             id="videoPlayer"
             playsinline
@@ -1662,14 +1949,56 @@
             x-webkit-airplay="allow"
           ></video>
 
-          <!-- Индикаторы двойного тапа влево / вправо на -10 / +10 сек -->
+          <!-- Верхний HUD в полноэкранном режиме: название + Чат + Рация + Голос + Выход -->
+          <div class="fs-top-hud" id="fsTopHud">
+            <div class="fs-top-info">
+              <div class="fs-movie-title" id="fsMovieTitle">onewave</div>
+              <div class="fs-room-meta" id="fsRoomMeta">Совместный просмотр</div>
+            </div>
+
+            <div class="fs-top-actions">
+              <!-- Рация прямо в полном экране (зажал — сказал) -->
+              <button type="button" class="hud-btn" id="btnFsPtt" title="Зажмите, чтобы сказать в рацию">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                </svg>
+                <span class="hud-btn-label" id="fsPttLabel">Рация</span>
+              </button>
+
+              <!-- Быстрый микрофон (если уже в голосовом чате) -->
+              <button type="button" class="hud-btn hidden" id="btnFsVoiceMute" title="Микрофон голосового чата">
+                <span id="fsVoiceMuteLabel">Мик вкл</span>
+              </button>
+
+              <!-- Плавное открытие оверлея чата в полном экране -->
+              <button type="button" class="hud-btn" id="btnFsToggleChat" title="Открыть чат поверх видео">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span id="fsChatBtnLabel">Чат</span>
+              </button>
+
+              <button type="button" class="hud-btn" id="btnFsClose" title="Выйти из полноэкранного режима" aria-label="Свернуть экран">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Всплывающие прилетающие сообщения и голосовые поверх фильма -->
+          <div class="floating-feed" id="floatingFeed" aria-live="polite"></div>
+
+          <!-- Индикаторы двойного тапа влево/вправо (-10/+10 сек) -->
           <div class="tap-seek-indicator left" id="tapSeekLeft">−10 сек</div>
           <div class="tap-seek-indicator right" id="tapSeekRight">+10 сек</div>
 
           <!-- Короткое HUD-уведомление -->
           <div class="hud-toast" id="hudToast" role="status" aria-live="polite"></div>
 
-          <!-- Заглушка, пока фильм не выбран -->
+          <!-- Заглушка до выбора видео -->
           <div class="stage-overlay" id="emptyOverlay">
             <svg class="overlay-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0" />
@@ -1677,14 +2006,14 @@
             </svg>
             <h1 class="overlay-title">Смотрите фильмы на одной волне</h1>
             <p class="overlay-desc">
-              Создайте комнату, скиньте другу ссылку и выберите скачанный файл на ПК. Видео, чат и голос работают напрямую по P2P без сервера и регистрации.
+              Создайте комнату, отправьте ссылку другу и выберите скачанный файл на ПК. Видео, чат, рация и голос работают напрямую по P2P.
             </p>
             <button type="button" class="btn btn-accent" id="overlayPickBtn">
               Выбрать видеофайл
             </button>
           </div>
 
-          <!-- Оверлей запуска со звуком (обход автоплей-блокировки на iPhone и Android) -->
+          <!-- Оверлей запуска со звуком (iOS Safari / Android Chrome) -->
           <div class="unlock-overlay hidden" id="soundUnlockOverlay">
             <button type="button" class="unlock-btn" id="unlockSoundBtn">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1693,13 +2022,53 @@
               <span>Включить видео со звуком</span>
             </button>
             <p class="unlock-hint">
-              Одно нажатие разблокирует звук видео и голосового чата в мобильном браузере
+              Нажмите один раз, чтобы мобильный браузер разрешил звук видео, голоса и рации
             </p>
           </div>
         </div>
 
-        <!-- Панель управления воспроизведением -->
-        <div class="controls-deck">
+        <!-- Выдвижная полупрозрачная шторка чата внутри полноэкранного режима (стиль Rave) -->
+        <div class="fs-chat-drawer" id="fsChatDrawer" aria-label="Чат поверх видео">
+          <div class="fs-drawer-head">
+            <span class="fs-drawer-title">Чат комнаты</span>
+            <button type="button" class="hud-btn" id="btnCloseFsDrawer" style="min-height: 32px; padding: 4px 10px; font-size: 12px;">
+              Скрыть
+            </button>
+          </div>
+
+          <div class="fs-drawer-messages" id="fsChatMessages"></div>
+
+          <div class="chat-reply-banner hidden" id="fsChatReplyBanner">
+            <span id="fsChatReplyText">Ответ</span>
+            <button type="button" class="msg-action-link" id="btnFsCancelReply">Отмена</button>
+          </div>
+
+          <form class="fs-drawer-compose" id="fsChatForm">
+            <button type="button" class="btn btn-ptt btn-icon-only" id="btnFsDrawerPtt" title="Зажмите, чтобы записать голосовое (рация)" aria-label="Рация" style="min-width: 40px; min-height: 40px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              </svg>
+            </button>
+            <input
+              type="text"
+              id="fsChatInput"
+              class="text-input"
+              placeholder="Написать в чат…"
+              maxlength="400"
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-accent btn-icon-only" aria-label="Отправить" style="min-width: 40px; min-height: 40px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- Панель управления воспроизведением (в полном экране плавно появляется поверх видео) -->
+        <div class="controls-deck" id="controlsDeck">
           <div class="timeline-meta">
             <div class="now-playing-title" id="nowPlayingTitle">Видео не выбрано</div>
             <div class="timecode">
@@ -1707,7 +2076,6 @@
             </div>
           </div>
 
-          <!-- Общая шкала перемотки (работает даже на iPhone поверх WebRTC-потока!) -->
           <div
             class="seek-wrapper disabled"
             id="seekBar"
@@ -1724,15 +2092,14 @@
             <div class="seek-thumb" id="seekThumb"></div>
           </div>
 
-          <!-- Кнопки управления: -10 сек / Плей-Пауза / +10 сек / Обновить поток / Звук / Кинорежим -->
           <div class="transport-row">
             <div class="transport-primary">
-              <button type="button" class="btn btn-skip" id="btnBack10" disabled title="Назад на 10 секунд (стрелка влево)">
+              <button type="button" class="btn btn-skip" id="btnBack10" disabled title="Назад на 10 секунд">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                   <path d="M3 3v5h5" />
                 </svg>
-                <span>−10 сек</span>
+                <span>−10с</span>
               </button>
 
               <button type="button" class="btn btn-accent btn-play" id="btnPlayPause" disabled title="Плей / Пауза (Пробел)">
@@ -1746,8 +2113,8 @@
                 <span id="playPauseLabel">Плей</span>
               </button>
 
-              <button type="button" class="btn btn-skip" id="btnFwd10" disabled title="Вперед на 10 секунд (стрелка вправо)">
-                <span>+10 сек</span>
+              <button type="button" class="btn btn-skip" id="btnFwd10" disabled title="Вперед на 10 секунд">
+                <span>+10с</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
                   <path d="M21 3v5h-5" />
@@ -1756,8 +2123,7 @@
             </div>
 
             <div class="transport-secondary">
-              <!-- Кнопка мягкого перезапроса потока без перезагрузки страницы (если на телефоне подлагал интернет) -->
-              <button type="button" class="btn btn-icon-only hidden" id="btnRefreshStream" title="Переподключить видеопоток без обновления страницы" aria-label="Обновить видеопоток">
+              <button type="button" class="btn btn-icon-only hidden" id="btnRefreshStream" title="Обновить поток без перезагрузки страницы" aria-label="Обновить видеопоток">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                   <path d="M3 3v5h5" />
@@ -1767,7 +2133,7 @@
               </button>
 
               <div class="volume-group">
-                <button type="button" class="btn btn-icon-only" id="btnMute" title="Звук видео (M)" aria-label="Включить или выключить звук видео">
+                <button type="button" class="btn btn-icon-only" id="btnMute" title="Звук видео (M)" aria-label="Звук видео">
                   <svg id="iconVolOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                     <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
@@ -1790,8 +2156,7 @@
                 />
               </div>
 
-              <!-- Полноэкранный кинорежим с сохранением кнопок -10/+10 на iPhone -->
-              <button type="button" class="btn btn-icon-only" id="btnFullscreen" title="Во весь экран с кнопками управления (F)" aria-label="Полноэкранный режим">
+              <button type="button" class="btn btn-icon-only" id="btnFullscreen" title="Полный экран с чатом и оверлеем (F)" aria-label="Полный экран">
                 <svg id="iconFsEnter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="15 3 21 3 21 9" />
                   <polyline points="9 21 3 21 3 15" />
@@ -1810,19 +2175,19 @@
         </div>
       </section>
 
-      <!-- Мобильный переключатель разделов под плеером (Чат / Голос и люди / Комната и файл) -->
-      <div class="mobile-tabs" id="mobileTabs" role="tablist" aria-label="Разделы комнаты">
+      <!-- Мобильный переключатель разделов с короткими подписями (помещается на любом iPhone) -->
+      <div class="mobile-tabs" id="mobileTabs" role="tablist" aria-label="Разделы">
         <button type="button" class="tab-btn active" data-mobile-tab="chat" id="mTabChat">Чат</button>
-        <button type="button" class="tab-btn" data-mobile-tab="people" id="mTabPeople">Голос и люди</button>
-        <button type="button" class="tab-btn" data-mobile-tab="room" id="mTabRoom">Комната и файл</button>
+        <button type="button" class="tab-btn" data-mobile-tab="people" id="mTabPeople">Голос (1)</button>
+        <button type="button" class="tab-btn" data-mobile-tab="room" id="mTabRoom">Комната</button>
       </div>
 
-      <!-- Рабочая зона комнаты и файла (на мобилке скрывается, если открыт чат или люди) -->
+      <!-- Рабочая зона комнаты и файла -->
       <div id="roomAndFilePane">
         <div class="workspace-grid">
 
-          <!-- Панель 1: Комната и права Админа -->
-          <section class="panel" aria-label="Комната P2P">
+          <!-- Комната и права Админа -->
+          <section class="panel" aria-label="Комната">
             <div class="panel-header">
               <h2 class="panel-title">Комната</h2>
               <span class="panel-meta" id="roomRoleMeta">Не подключено</span>
@@ -1830,13 +2195,11 @@
 
             <div id="roomIdleView">
               <p class="panel-desc" style="margin-bottom: 12px;">
-                Создатель комнаты и тот, кто загрузил видео, получает статус <strong>Админ</strong>. По ссылке <strong>?room=XXXX</strong> друг подключится сам.
+                Создатель комнаты и тот, кто загрузил видео, получает статус <strong>Админ</strong>. По ссылке <strong>?room=XXXX</strong> друг войдет сам.
               </p>
 
               <div class="actions-row" style="margin-bottom: 12px;">
-                <button type="button" class="btn btn-accent" id="btnCreateRoom">
-                  Создать комнату
-                </button>
+                <button type="button" class="btn btn-accent" id="btnCreateRoom">Создать комнату</button>
               </div>
 
               <div class="divider"></div>
@@ -1855,7 +2218,7 @@
               </form>
             </div>
 
-            <div id="roomActiveView" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
+            <div id="roomActiveView" class="hidden" style="display: flex; flex-direction: column; gap: 11px;">
               <div class="room-code-row">
                 <div>
                   <span class="room-code-label">Код комнаты</span>
@@ -1865,17 +2228,12 @@
               </div>
 
               <div class="actions-row">
-                <button type="button" class="btn btn-accent" id="btnCopyLink">
-                  Скопировать ссылку
-                </button>
-                <button type="button" class="btn btn-danger" id="btnLeaveRoom" style="flex: 0 0 auto;">
-                  Выйти
-                </button>
+                <button type="button" class="btn btn-accent" id="btnCopyLink">Скопировать ссылку</button>
+                <button type="button" class="btn btn-danger" id="btnLeaveRoom" style="flex: 0 0 auto;">Выйти</button>
               </div>
 
-              <!-- Настройка прав управления для Админа -->
-              <div class="admin-toggle-row hidden" id="adminControlRow">
-                <span>Управление плеером (пауза, ±10с)</span>
+              <div class="setting-row hidden" id="adminControlRow">
+                <span>Управление плеером (±10с, пауза)</span>
                 <button type="button" class="btn btn-sm" id="btnToggleGuestControl">Для всех</button>
               </div>
 
@@ -1886,19 +2244,19 @@
 
             <div class="notice-box err hidden" id="roomErrorBox"></div>
             <div class="actions-row hidden" id="roomRetryRow">
-              <button type="button" class="btn" id="btnRetryJoin">Повторить подключение</button>
+              <button type="button" class="btn" id="btnRetryJoin">Повторить</button>
             </div>
           </section>
 
-          <!-- Панель 2: Локальный видеофайл и качество потока -->
-          <section class="panel" aria-label="Видеофайл для трансляции">
+          <!-- Локальный видеофайл -->
+          <section class="panel" aria-label="Видеофайл">
             <div class="panel-header">
               <h2 class="panel-title">Видеофайл</h2>
               <span class="panel-meta" id="streamModeMeta">Локальный файл</span>
             </div>
 
             <p class="panel-desc">
-              Выберите видео на ПК — вы станете <strong>Админом</strong> показа, а поток пойдет напрямую друзьям без повторного скачивания.
+              Выберите видео на ПК — вы станете <strong>Админом</strong> показа, а поток пойдет друзьям напрямую по WebRTC.
             </p>
 
             <label class="file-dropzone" id="fileDropzone">
@@ -1908,11 +2266,11 @@
             </label>
 
             <div class="quality-row">
-              <label for="bitrateSelect">Качество потока (чтобы не лагало на 4G):</label>
+              <label for="bitrateSelect">Качество потока:</label>
               <select id="bitrateSelect" class="select-input">
-                <option value="1200000">Эконом (1.2 Мбит/с — для телефона)</option>
-                <option value="2200000" selected>Баланс (2.2 Мбит/с — плавно)</option>
-                <option value="4000000">Высокое (4.0 Мбит/с — Wi-Fi)</option>
+                <option value="1200000">Эконом — 1.2 Мбит/с (4G)</option>
+                <option value="2200000" selected>Баланс — 2.2 Мбит/с</option>
+                <option value="4000000">Высокое — 4.0 Мбит/с (Wi-Fi)</option>
               </select>
             </div>
 
@@ -1921,10 +2279,10 @@
           </section>
         </div>
 
-        <!-- Подсказка по форматам видео/аудио -->
-        <details class="guide-section" style="margin-top: 18px;">
+        <!-- Подсказка по форматам -->
+        <details class="guide-section" style="margin-top: 16px;">
           <summary>
-            <span>Подсказка по форматам видео/аудио и советы для iPhone</span>
+            <span>Форматы видео/аудио и управление на телефоне</span>
             <svg class="guide-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="6 9 12 15 18 9" />
             </svg>
@@ -1933,23 +2291,23 @@
             <div class="guide-col">
               <h3>Лучшие форматы</h3>
               <ul>
-                <li><strong>MP4 (H.264 / AVC + AAC)</strong> — стабильно играет на ПК, Android и iPhone без рассинхрона.</li>
+                <li><strong>MP4 (H.264 + AAC)</strong> — стабильно играет на ПК, Android и iPhone.</li>
                 <li><strong>WebM (VP8/VP9 + Opus)</strong> — отлично работает в Chrome, Edge и Firefox.</li>
               </ul>
             </div>
 
             <div class="guide-col">
-              <h3>Советы для iPhone</h3>
+              <h3>Полный экран и рация</h3>
               <ul>
-                <li>Нажимайте нашу кнопку <strong>«Во весь экран»</strong> справа внизу плеера — тогда кнопки <strong>−10/+10 сек</strong> и полоса перемотки останутся доступны, а iOS не переключит плеер в «Трансляцию».</li>
-                <li>Двойной тап по левой или правой части видео перематывает на ±10 сек.</li>
-                <li>Если видео на телефоне подвисло после смены сети, нажмите кнопку обновления потока рядом со звуком — страницу обновлять не придется.</li>
+                <li>В полном экране нажмите на видео один раз, чтобы скрыть или показать кнопки. Двойной тап по краям — ±10 сек.</li>
+                <li>Кнопка <strong>«Чат»</strong> в полном экране открывает полупрозрачный оверлей (на вертикальном iPhone видео остается сверху, а чат снизу).</li>
+                <li><strong>Рация</strong> работает даже без входа в постоянный голосовой чат — просто зажмите кнопку и скажите.</li>
               </ul>
             </div>
 
             <div class="guide-col">
               <h3>Если в MKV нет звука</h3>
-              <p>Перепакуйте только звук в AAC без потери качества картинки через <strong>ffmpeg</strong>:</p>
+              <p>Перепакуйте только аудиодорожку в AAC без потери качества видео:</p>
               <div class="code-snippet-row">
                 <code id="ffmpegCmd">ffmpeg -i film.mkv -c:v copy -c:a aac -b:a 192k film.mp4</code>
                 <button type="button" class="btn btn-sm" id="btnCopyFfmpeg">Копировать</button>
@@ -1961,19 +2319,20 @@
     </div>
 
     <!-- =====================================================================
-         ПРАВАЯ КОЛОНКА (НА ПК): ГОЛОСОВОЙ ЧАТ + ТЕКСТОВЫЙ ЧАТ + УЧАСТНИКИ
+         ПРАВАЯ КОЛОНКА: ГОЛОС + РАЦИЯ + ЧАТ + УЧАСТНИКИ
          ===================================================================== -->
-    <aside class="side-column" id="sideColumn" aria-label="Голос, чат и участники">
+    <aside class="side-column" id="sideColumn" aria-label="Голос, рация и чат">
 
-      <!-- Панель голосового чата -->
-      <section class="voice-bar" id="voiceBar" aria-label="Голосовой чат">
+      <!-- Панель голосового чата и рации -->
+      <section class="voice-bar" id="voiceBar" aria-label="Голосовой чат и рация">
         <div class="voice-bar-head">
-          <span class="voice-title">Голосовой чат</span>
-          <span class="voice-sub" id="voiceStatusText">Выключен</span>
+          <span class="voice-title">Голос и рация</span>
+          <span class="voice-sub" id="voiceStatusText">Не в голосе</span>
         </div>
 
-        <div class="voice-actions">
-          <button type="button" class="btn btn-soft btn-sm" id="btnJoinVoice">
+        <div class="voice-controls-grid">
+          <!-- Главная кнопка входа/выхода из постоянного голосового канала -->
+          <button type="button" class="btn btn-soft btn-sm span-2" id="btnJoinVoice">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
               <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
@@ -1983,17 +2342,35 @@
             <span id="voiceJoinLabel">Войти в голос</span>
           </button>
 
-          <button type="button" class="btn btn-sm hidden" id="btnVoiceMute" title="Выключить или включить микрофон">
+          <!-- Кнопки управления внутри голосового канала: свой микрофон + заглушить собеседников -->
+          <button type="button" class="btn btn-sm hidden" id="btnVoiceMute">
             <span id="voiceMuteLabel">Микрофон вкл</span>
+          </button>
+
+          <button type="button" class="btn btn-sm hidden" id="btnVoiceDeafen" title="Выключить звук всех собеседников">
+            <span id="voiceDeafenLabel">Друзья вкл</span>
+          </button>
+
+          <!-- Автоприглушение фильма при речи/рации -->
+          <button type="button" class="btn btn-ghost btn-sm span-2" id="btnToggleDucking" title="Плавно приглушать видео, когда говорит друг или приходит голосовое">
+            <span id="duckingLabel">Автоприглушение видео: Вкл</span>
+          </button>
+
+          <!-- Отдельный режим РАЦИИ (работает всегда — зажал, сказал, отпустил!) -->
+          <button type="button" class="btn btn-ptt span-2" id="btnMainPtt">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            </svg>
+            <span id="mainPttLabel">Рация: зажми и скажи</span>
           </button>
         </div>
 
         <div class="voice-volume-row hidden" id="voiceVolumeRow">
           <span>Громкость друзей</span>
-          <input type="range" id="voiceVolumeSlider" min="0" max="1" step="0.05" value="1" aria-label="Громкость голосового чата" />
+          <input type="range" id="voiceVolumeSlider" min="0" max="1" step="0.05" value="1" aria-label="Громкость друзей" />
         </div>
 
-        <!-- Кнопка разблокировки звука голоса на мобилке, если голос пришел до нажатия -->
         <button type="button" class="btn btn-ok btn-sm hidden" id="btnUnlockVoiceAudio">
           Включить звук голоса
         </button>
@@ -2012,16 +2389,22 @@
         <div class="chat-panel" id="chatPanel">
           <div class="chat-messages" id="chatMessages">
             <div class="chat-empty" id="chatEmpty">
-              Здесь можно переписываться, отвечать на сообщения и ставить реакции прямо во время фильма.
+              Пишите сообщения, ставьте реакции или зажмите кнопку микрофона для быстрой рации.
             </div>
           </div>
 
           <div class="chat-reply-banner hidden" id="chatReplyBanner">
-            <span id="chatReplyText">Ответ на сообщение</span>
+            <span id="chatReplyText">Ответ</span>
             <button type="button" class="msg-action-link" id="btnCancelReply">Отмена</button>
           </div>
 
           <form class="chat-compose" id="chatForm">
+            <button type="button" class="btn btn-ptt btn-icon-only" id="btnChatPtt" title="Зажмите, чтобы отправить голосовое (рация)" aria-label="Зажать и сказать" style="min-width: 40px; min-height: 40px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              </svg>
+            </button>
             <input
               type="text"
               id="chatInput"
@@ -2030,7 +2413,7 @@
               maxlength="400"
               autocomplete="off"
             />
-            <button type="submit" class="btn btn-accent btn-icon-only" aria-label="Отправить сообщение">
+            <button type="submit" class="btn btn-accent btn-icon-only" aria-label="Отправить" style="min-width: 40px; min-height: 40px;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="22" y1="2" x2="11" y2="13" />
                 <polygon points="22 2 15 22 11 13 2 9 22 2" />
@@ -2045,19 +2428,13 @@
     </aside>
   </main>
 
-  <!-- Контейнер для скрытых аудиопотоков голосового чата -->
   <div id="voiceAudioBucket" class="hidden" aria-hidden="true"></div>
 
   <footer class="footer">
     <span>onewave · Прямое P2P-соединение WebRTC без сервера и регистрации</span>
-    <button type="button" class="btn btn-ghost btn-sm" id="btnDownloadHtml">
-      Скачать index.html
-    </button>
   </footer>
 
-  <!-- =======================================================================
-       МОДАЛЬНОЕ ОКНО КАСТОМИЗАЦИИ ПРОФИЛЯ (LOCALSTORAGE)
-       ======================================================================= -->
+  <!-- Модальное окно кастомизации профиля -->
   <div class="modal-backdrop hidden" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
     <div class="modal-card">
       <div class="modal-head">
@@ -2066,7 +2443,7 @@
       </div>
 
       <p class="panel-desc">
-        Без регистрации — никнейм и аватарка сохраняются в вашем браузере и сразу видны друзьям в комнате.
+        Без регистрации — никнейм и аватарка сохраняются в браузере и сразу видны друзьям.
       </p>
 
       <div class="profile-preview-row">
@@ -2097,14 +2474,14 @@
   </div>
 
   <!-- =======================================================================
-       ОСНОВНОЙ СКРИПТ ONEWAVE (P2P ВИДЕО + ЧАТ + ГОЛОС + ПРОФИЛЬ + АНТИ-ЛАГ)
+       СКРИПТ ONEWAVE: P2P ВИДЕО + ПОЛНОЭКРАННЫЙ ОВЕРЛЕЙ + ЧАТ + ГОЛОС + РАЦИЯ
        ======================================================================= -->
   <script>
     (function () {
       'use strict';
 
       /* -----------------------------------------------------------------------
-         1. КОНСТАНТЫ И КОНФИГУРАЦИЯ WEBRTC
+         1. КОНСТАНТЫ И КОНФИГУРАЦИЯ
          ----------------------------------------------------------------------- */
       const PEER_PREFIX = 'onewave-p2p-v2-';
       const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -2112,7 +2489,6 @@
       const QUICK_REACTIONS = ['❤️', '😂', '🔥', '😮', '👍', '😢'];
       const AVATAR_COLORS = ['#3B82F6', '#0EA5E9', '#10B981', '#8B5CF6', '#EC4899', '#64748B'];
 
-      // STUN-серверы для стабильного P2P-соединения между городами и на мобильной сети
       const PEER_CONFIG = {
         debug: 1,
         config: {
@@ -2128,7 +2504,7 @@
       };
 
       /* -----------------------------------------------------------------------
-         2. ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ (СОХРАНЕНИЕ В LOCALSTORAGE БЕЗ РЕГИСТРАЦИИ)
+         2. ПРОФИЛЬ В LOCALSTORAGE (БЕЗ РЕГИСТРАЦИИ)
          ----------------------------------------------------------------------- */
       function generateShortId() {
         return 'u' + Math.random().toString(36).slice(2, 10);
@@ -2138,13 +2514,13 @@
         try {
           const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
           if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed.name === 'string' && parsed.name.trim()) {
+            const p = JSON.parse(raw);
+            if (p && typeof p.name === 'string' && p.name.trim()) {
               return {
-                uid: parsed.uid || generateShortId(),
-                name: parsed.name.trim().slice(0, 24),
-                color: AVATAR_COLORS.includes(parsed.color) ? parsed.color : AVATAR_COLORS[0],
-                avatar: typeof parsed.avatar === 'string' && parsed.avatar.startsWith('data:image/') ? parsed.avatar : ''
+                uid: p.uid || generateShortId(),
+                name: p.name.trim().slice(0, 24),
+                color: AVATAR_COLORS.includes(p.color) ? p.color : AVATAR_COLORS[0],
+                avatar: typeof p.avatar === 'string' && p.avatar.startsWith('data:image/') ? p.avatar : ''
               };
             }
           }
@@ -2161,13 +2537,11 @@
       }
 
       function saveProfile(profile) {
-        try {
-          localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
-        } catch (_) {}
+        try { localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile)); } catch (_) {}
       }
 
       /* -----------------------------------------------------------------------
-         3. ГЛОБАЛЬНОЕ СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+         3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
          ----------------------------------------------------------------------- */
       const state = {
         profile: loadProfile(),
@@ -2177,28 +2551,24 @@
         peer: null,
         myPeerId: null,
         roomCode: null,
-        isRoomHost: false,            // Кто создал комнату
-        adminPeerId: null,            // Кто сейчас Админ (создатель комнаты или тот, кто загрузил видео)
-        allowGuestControl: true,      // Могут ли гости нажимать паузу и перематывать ±10 сек
-        mode: 'idle',                 // 'idle' | 'broadcaster' | 'viewer'
+        isRoomHost: false,
+        adminPeerId: null,
+        allowGuestControl: true,
+        mode: 'idle', // 'idle' | 'broadcaster' | 'viewer'
 
-        // Подключенные участники: peerId -> { dataConn, movieCall, voiceCall, profile, inVoice, voiceMuted, speaking }
         peers: new Map(),
-        roster: [],                   // Полный список участников комнаты (для отображения у всех)
+        roster: [],
 
-        // Входящий видеопоток (если мы зритель)
         activeIncomingMovieCall: null,
         viewerBroadcasterPeerId: null,
 
-        // Локальный видеофайл (если мы раздаем)
         localObjectUrl: null,
         localFileName: '',
         localStream: null,
         pendingStreamCall: false,
         audioCheckTimer: null,
-        maxVideoBitrate: 2200000,     // 2.2 Мбит/с по умолчанию для плавной работы на iPhone
+        maxVideoBitrate: 2200000,
 
-        // Синхронизируемое состояние видео
         remoteState: {
           fileName: '',
           currentTime: 0,
@@ -2208,25 +2578,46 @@
           broadcasterId: null
         },
 
-        // Голосовой чат
+        // Голосовой канал + Deafen + Автоприглушение
         inVoice: false,
         voiceMuted: false,
+        voiceDeafened: false,
+        autoDucking: true,
+        isMovieDucked: false,
+        userMovieVolume: 1,
+        duckReleaseTimer: null,
         mySpeaking: false,
         localVoiceStream: null,
         voiceAudioCtx: null,
-        remoteVoiceEls: new Map(),    // peerId -> HTMLAudioElement
-        voiceAnalyzers: new Map(),    // peerId -> { analyser, data }
+        remoteVoiceEls: new Map(),
+        voiceAnalyzers: new Map(),
         voiceVolume: 1,
 
-        // Текстовый чат
-        messages: [],                 // { id, senderId, name, color, avatar, isAdmin, text, time, replyTo, reactions }
-        replyTarget: null,            // { id, name, text }
+        // Рация (Push-to-Talk: зажал — сказал — отправилось и проигралось!)
+        pttRecording: false,
+        pttRecorder: null,
+        pttChunks: [],
+        pttStartedAt: 0,
+        pttTempStream: null,
+        pttTimerInterval: null,
+        pttMaxTimeout: null,
+        activeClipAudio: null,
+        activeClipMsgId: null,
+
+        // Чат
+        messages: [],
+        replyTarget: null,
         unreadChatCount: 0,
 
-        // Интерфейс и таймеры
-        activeDesktopTab: 'chat',     // 'chat' | 'members'
-        activeMobileTab: 'chat',      // 'chat' | 'people' | 'room'
-        isTheaterFullscreen: false,
+        // Полноэкранный режим и оверлей
+        isFullscreen: false,
+        fsDrawerOpen: false,
+        fsHudVisible: true,
+        fsHudHideTimer: null,
+
+        // Вкладки и таймеры
+        activeDesktopTab: 'chat',
+        activeMobileTab: 'room',
         isDraggingSeek: false,
         dragTargetTime: 0,
         lastVolume: 1,
@@ -2242,7 +2633,7 @@
       };
 
       /* -----------------------------------------------------------------------
-         4. ССЫЛКИ НА DOM-ЭЛЕМЕНТЫ
+         4. ССЫЛКИ НА DOM
          ----------------------------------------------------------------------- */
       const el = {
         brandHomeLink: document.getElementById('brandHomeLink'),
@@ -2260,6 +2651,28 @@
         cinemaStage: document.getElementById('cinemaStage'),
         videoFrame: document.getElementById('videoFrame'),
         video: document.getElementById('videoPlayer'),
+        fsTopHud: document.getElementById('fsTopHud'),
+        fsMovieTitle: document.getElementById('fsMovieTitle'),
+        fsRoomMeta: document.getElementById('fsRoomMeta'),
+        btnFsPtt: document.getElementById('btnFsPtt'),
+        fsPttLabel: document.getElementById('fsPttLabel'),
+        btnFsVoiceMute: document.getElementById('btnFsVoiceMute'),
+        fsVoiceMuteLabel: document.getElementById('fsVoiceMuteLabel'),
+        btnFsToggleChat: document.getElementById('btnFsToggleChat'),
+        fsChatBtnLabel: document.getElementById('fsChatBtnLabel'),
+        btnFsClose: document.getElementById('btnFsClose'),
+        floatingFeed: document.getElementById('floatingFeed'),
+
+        fsChatDrawer: document.getElementById('fsChatDrawer'),
+        btnCloseFsDrawer: document.getElementById('btnCloseFsDrawer'),
+        fsChatMessages: document.getElementById('fsChatMessages'),
+        fsChatReplyBanner: document.getElementById('fsChatReplyBanner'),
+        fsChatReplyText: document.getElementById('fsChatReplyText'),
+        btnFsCancelReply: document.getElementById('btnFsCancelReply'),
+        fsChatForm: document.getElementById('fsChatForm'),
+        fsChatInput: document.getElementById('fsChatInput'),
+        btnFsDrawerPtt: document.getElementById('btnFsDrawerPtt'),
+
         tapSeekLeft: document.getElementById('tapSeekLeft'),
         tapSeekRight: document.getElementById('tapSeekRight'),
         hudToast: document.getElementById('hudToast'),
@@ -2268,6 +2681,7 @@
         soundUnlockOverlay: document.getElementById('soundUnlockOverlay'),
         unlockSoundBtn: document.getElementById('unlockSoundBtn'),
 
+        controlsDeck: document.getElementById('controlsDeck'),
         nowPlayingTitle: document.getElementById('nowPlayingTitle'),
         timeCur: document.getElementById('timeCur'),
         timeDur: document.getElementById('timeDur'),
@@ -2290,14 +2704,12 @@
         iconFsEnter: document.getElementById('iconFsEnter'),
         iconFsExit: document.getElementById('iconFsExit'),
 
-        mobileTabs: document.getElementById('mobileTabs'),
         mTabChat: document.getElementById('mTabChat'),
         mTabPeople: document.getElementById('mTabPeople'),
         mTabRoom: document.getElementById('mTabRoom'),
         roomAndFilePane: document.getElementById('roomAndFilePane'),
         sideColumn: document.getElementById('sideColumn'),
         voiceBar: document.getElementById('voiceBar'),
-        socialCard: document.getElementById('socialCard'),
         desktopSocialTabs: document.getElementById('desktopSocialTabs'),
         dTabChat: document.getElementById('dTabChat'),
         dTabMembers: document.getElementById('dTabMembers'),
@@ -2307,6 +2719,12 @@
         voiceJoinLabel: document.getElementById('voiceJoinLabel'),
         btnVoiceMute: document.getElementById('btnVoiceMute'),
         voiceMuteLabel: document.getElementById('voiceMuteLabel'),
+        btnVoiceDeafen: document.getElementById('btnVoiceDeafen'),
+        voiceDeafenLabel: document.getElementById('voiceDeafenLabel'),
+        btnToggleDucking: document.getElementById('btnToggleDucking'),
+        duckingLabel: document.getElementById('duckingLabel'),
+        btnMainPtt: document.getElementById('btnMainPtt'),
+        mainPttLabel: document.getElementById('mainPttLabel'),
         voiceVolumeRow: document.getElementById('voiceVolumeRow'),
         voiceVolumeSlider: document.getElementById('voiceVolumeSlider'),
         btnUnlockVoiceAudio: document.getElementById('btnUnlockVoiceAudio'),
@@ -2321,6 +2739,7 @@
         btnCancelReply: document.getElementById('btnCancelReply'),
         chatForm: document.getElementById('chatForm'),
         chatInput: document.getElementById('chatInput'),
+        btnChatPtt: document.getElementById('btnChatPtt'),
         membersPanel: document.getElementById('membersPanel'),
 
         roomRoleMeta: document.getElementById('roomRoleMeta'),
@@ -2349,7 +2768,6 @@
 
         ffmpegCmd: document.getElementById('ffmpegCmd'),
         btnCopyFfmpeg: document.getElementById('btnCopyFfmpeg'),
-        btnDownloadHtml: document.getElementById('btnDownloadHtml'),
 
         profileModal: document.getElementById('profileModal'),
         btnCloseProfile: document.getElementById('btnCloseProfile'),
@@ -2362,7 +2780,7 @@
       };
 
       /* -----------------------------------------------------------------------
-         5. УТИЛИТЫ (КОДЫ, ВРЕМЯ, АВАТАРКИ, БУФЕР ОБМЕНА)
+         5. УТИЛИТЫ
          ----------------------------------------------------------------------- */
       function generateRoomCode(length = 6) {
         let out = '';
@@ -2404,10 +2822,7 @@
         const units = ['Б', 'КБ', 'МБ', 'ГБ'];
         let val = bytes;
         let idx = 0;
-        while (val >= 1024 && idx < units.length - 1) {
-          val /= 1024;
-          idx++;
-        }
+        while (val >= 1024 && idx < units.length - 1) { val /= 1024; idx++; }
         return `${val.toFixed(idx >= 2 ? 1 : 0)} ${units[idx]}`;
       }
 
@@ -2480,9 +2895,7 @@
         el.hudToast.textContent = message;
         el.hudToast.classList.add('visible');
         clearTimeout(state.hudTimeout);
-        state.hudTimeout = setTimeout(() => {
-          el.hudToast.classList.remove('visible');
-        }, 1800);
+        state.hudTimeout = setTimeout(() => el.hudToast.classList.remove('visible'), 1800);
       }
 
       function showRoomError(msg, showRetry = false) {
@@ -2517,14 +2930,9 @@
         el.voiceErrorBox.classList.remove('hidden');
       }
 
-      // Захват потока с ограничением 30 fps — снижает нагрузку на ЦП и убирает лаги на мобильных
       function captureVideoStream(videoEl) {
-        if (typeof videoEl.captureStream === 'function') {
-          return videoEl.captureStream(30);
-        }
-        if (typeof videoEl.mozCaptureStream === 'function') {
-          return videoEl.mozCaptureStream(30);
-        }
+        if (typeof videoEl.captureStream === 'function') return videoEl.captureStream(30);
+        if (typeof videoEl.mozCaptureStream === 'function') return videoEl.mozCaptureStream(30);
         return null;
       }
 
@@ -2548,7 +2956,215 @@
       }
 
       /* -----------------------------------------------------------------------
-         6. РЕНДЕР ПРОФИЛЯ, УЧАСТНИКОВ, ВКЛАДОК И СТАТУСА
+         6. АВТОПРИГЛУШЕНИЕ ВИДЕО (AUDIO DUCKING ПРИ РЕЧИ И РАЦИИ)
+         ----------------------------------------------------------------------- */
+      function setMovieDucking(active) {
+        if (!state.autoDucking) {
+          if (state.isMovieDucked) restoreMovieVolume();
+          return;
+        }
+        // На стороне зрителя приглушаем видео свободно; на раздающем приглушаем аккуратно, чтобы не глушить стрим
+        if (active) {
+          clearTimeout(state.duckReleaseTimer);
+          if (!state.isMovieDucked && !el.video.muted && state.userMovieVolume > 0.25) {
+            state.isMovieDucked = true;
+            const duckLevel = state.mode === 'broadcaster'
+              ? Math.max(0.45, state.userMovieVolume * 0.55)
+              : Math.max(0.18, state.userMovieVolume * 0.28);
+            el.video.volume = duckLevel;
+          }
+        } else if (state.isMovieDucked) {
+          clearTimeout(state.duckReleaseTimer);
+          state.duckReleaseTimer = setTimeout(() => {
+            restoreMovieVolume();
+          }, 550);
+        }
+      }
+
+      function restoreMovieVolume() {
+        state.isMovieDucked = false;
+        if (!el.video.muted) {
+          el.video.volume = state.userMovieVolume;
+        }
+      }
+
+      function updateDuckingFromSpeech() {
+        if (!state.autoDucking) {
+          setMovieDucking(false);
+          return;
+        }
+        let someoneTalking = Boolean(state.activeClipAudio && !state.activeClipAudio.paused);
+        if (!someoneTalking && !state.voiceDeafened) {
+          for (const entry of state.peers.values()) {
+            if (entry.speaking) { someoneTalking = true; break; }
+          }
+        }
+        setMovieDucking(someoneTalking);
+      }
+
+      /* -----------------------------------------------------------------------
+         7. ПОЛНОЭКРАННЫЙ РЕЖИМ И ОВЕРЛЕЙ ЧАТА (СТИЛЬ RAVE)
+         ----------------------------------------------------------------------- */
+      function showFsHudTemporarily() {
+        if (!state.isFullscreen) return;
+        state.fsHudVisible = true;
+        el.cinemaStage.classList.add('hud-visible');
+        el.cinemaStage.classList.remove('hud-hidden');
+        clearTimeout(state.fsHudHideTimer);
+
+        // Не скрываем HUD, пока пользователь держит рацию, тянет ползунок или держит открытой шторку чата
+        if (state.fsDrawerOpen || state.pttRecording || state.isDraggingSeek) return;
+
+        state.fsHudHideTimer = setTimeout(() => {
+          if (state.isFullscreen && !state.fsDrawerOpen && !state.pttRecording && !state.isDraggingSeek) {
+            state.fsHudVisible = false;
+            el.cinemaStage.classList.remove('hud-visible');
+            el.cinemaStage.classList.add('hud-hidden');
+          }
+        }, 3200);
+      }
+
+      function toggleFsHud() {
+        if (!state.isFullscreen) return;
+        if (state.fsHudVisible) {
+          clearTimeout(state.fsHudHideTimer);
+          state.fsHudVisible = false;
+          el.cinemaStage.classList.remove('hud-visible');
+          el.cinemaStage.classList.add('hud-hidden');
+        } else {
+          showFsHudTemporarily();
+        }
+      }
+
+      function setFsDrawerOpen(open) {
+        state.fsDrawerOpen = Boolean(open);
+        el.fsChatDrawer.classList.toggle('open', state.fsDrawerOpen);
+        el.cinemaStage.classList.toggle('drawer-open', state.fsDrawerOpen);
+        el.btnFsToggleChat.classList.toggle('active', state.fsDrawerOpen);
+
+        if (state.fsDrawerOpen) {
+          state.unreadChatCount = 0;
+          updateChatTabBadges();
+          el.floatingFeed.textContent = '';
+          renderAllChatMessages(true);
+          showFsHudTemporarily();
+        } else {
+          showFsHudTemporarily();
+        }
+      }
+
+      function setFullscreenState(enabled) {
+        state.isFullscreen = Boolean(enabled);
+        el.cinemaStage.classList.toggle('is-fullscreen', state.isFullscreen);
+        document.body.style.overflow = state.isFullscreen ? 'hidden' : '';
+        el.iconFsEnter.classList.toggle('hidden', state.isFullscreen);
+        el.iconFsExit.classList.toggle('hidden', !state.isFullscreen);
+
+        if (state.isFullscreen) {
+          showFsHudTemporarily();
+          updateFsHeaderInfo();
+        } else {
+          clearTimeout(state.fsHudHideTimer);
+          el.cinemaStage.classList.remove('hud-visible', 'hud-hidden', 'drawer-open');
+          setFsDrawerOpen(false);
+          el.floatingFeed.textContent = '';
+        }
+      }
+
+      function toggleFullscreen() {
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+        if (!isIOS && el.cinemaStage.requestFullscreen) {
+          const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+          if (fsEl) {
+            document.exitFullscreen().catch(() => setFullscreenState(false));
+          } else {
+            el.cinemaStage.requestFullscreen()
+              .then(() => setFullscreenState(true))
+              .catch(() => setFullscreenState(!state.isFullscreen));
+          }
+          return;
+        }
+
+        // На iPhone включаем настоящий edge-to-edge 100dvh полноэкранный режим,
+        // где работают перемотка ±10с, шторка чата (как в Rave), рация и всплывающие сообщения!
+        setFullscreenState(!state.isFullscreen);
+      }
+
+      document.addEventListener('fullscreenchange', () => {
+        const active = Boolean(document.fullscreenElement);
+        if (active !== state.isFullscreen) {
+          setFullscreenState(active);
+        }
+      });
+
+      function updateFsHeaderInfo() {
+        const title = state.mode === 'broadcaster'
+          ? (state.localFileName || 'onewave')
+          : (state.remoteState.fileName || 'onewave');
+        el.fsMovieTitle.textContent = title;
+        const count = Math.max(getOpenPeerCount() + 1, state.roster.length || 1);
+        el.fsRoomMeta.textContent = state.roomCode
+          ? `Комната ${state.roomCode} · Участников: ${count}`
+          : 'Локальный просмотр';
+      }
+
+      // Всплывающее спокойное уведомление сообщения или голосового в полноэкранном режиме
+      function pushFloatingOverlayBubble(msg) {
+        if (!state.isFullscreen || state.fsDrawerOpen) return;
+
+        // Ограничиваем максимум 3 одновременными сообщениями, чтобы не мешать смотреть кино
+        while (el.floatingFeed.children.length >= 3) {
+          el.floatingFeed.firstElementChild.remove();
+        }
+
+        const bubble = document.createElement('div');
+        bubble.className = 'float-bubble';
+
+        const av = document.createElement('div');
+        av.className = 'avatar sm';
+        renderAvatarElement(av, { name: msg.name, color: msg.color, avatar: msg.avatar }, false);
+
+        const body = document.createElement('div');
+        body.className = 'float-bubble-body';
+
+        const head = document.createElement('div');
+        head.className = 'float-bubble-head';
+        const nm = document.createElement('span');
+        nm.className = 'float-bubble-name';
+        nm.textContent = msg.name;
+        head.appendChild(nm);
+
+        if (msg.kind === 'voice') {
+          const tag = document.createElement('span');
+          tag.className = 'float-bubble-tag';
+          tag.textContent = `Рация · ${formatTime(msg.durationSec || 1)}`;
+          head.appendChild(tag);
+        }
+
+        const txt = document.createElement('div');
+        txt.className = 'float-bubble-text';
+        txt.textContent = msg.kind === 'voice' ? 'Голосовое сообщение' : msg.text;
+
+        body.append(head, txt);
+        bubble.append(av, body);
+
+        bubble.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setFsDrawerOpen(true);
+        });
+
+        el.floatingFeed.appendChild(bubble);
+
+        setTimeout(() => {
+          bubble.classList.add('fading');
+          setTimeout(() => bubble.remove(), 380);
+        }, 4400);
+      }
+
+      /* -----------------------------------------------------------------------
+         8. РЕНДЕР ПРОФИЛЯ, УЧАСТНИКОВ, ВКЛАДОК И СТАТУСА
          ----------------------------------------------------------------------- */
       function renderHeaderProfile() {
         renderAvatarElement(el.headerAvatar, state.profile, state.mySpeaking);
@@ -2578,16 +3194,15 @@
         };
       }
 
-      // Сборка актуального списка всех людей в комнате (вы + подключенные друзья)
       function rebuildRosterAndRender(shouldBroadcast = false) {
         const list = [buildSelfRosterItem()];
         for (const [peerId, entry] of state.peers.entries()) {
           if (!entry.dataConn || !entry.dataConn.open) continue;
-          const p = entry.profile || { name: 'Участник', color: AVATAR_COLORS[1], avatar: '' };
+          const p = entry.profile || { name: 'Друг', color: AVATAR_COLORS[1], avatar: '' };
           list.push({
             peerId,
             uid: p.uid || peerId,
-            name: p.name || 'Участник',
+            name: p.name || 'Друг',
             color: p.color || AVATAR_COLORS[1],
             avatar: p.avatar || '',
             isAdmin: peerId === state.adminPeerId || peerId === state.remoteState.broadcasterId,
@@ -2598,14 +3213,11 @@
           });
         }
 
-        // Если мы гость и хост прислал расширенный список (когда в комнате 3+ человека), объединяем по peerId
         const map = new Map();
         for (const item of list) map.set(item.peerId, item);
         if (!state.isRoomHost && Array.isArray(state.roster)) {
           for (const r of state.roster) {
-            if (r.peerId !== state.myPeerId && !map.has(r.peerId)) {
-              map.set(r.peerId, r);
-            }
+            if (r.peerId !== state.myPeerId && !map.has(r.peerId)) map.set(r.peerId, r);
           }
         }
 
@@ -2623,12 +3235,13 @@
         }
 
         renderMembersList(finalRoster);
+        updateFsHeaderInfo();
       }
 
       function renderMembersList(list) {
         const count = list.length;
         el.dTabMembers.textContent = `Участники (${count})`;
-        el.mTabPeople.textContent = `Голос и люди (${count})`;
+        el.mTabPeople.textContent = `Голос (${count})`;
         el.membersPanel.textContent = '';
 
         for (const m of list) {
@@ -2650,28 +3263,23 @@
           const metaDiv = document.createElement('div');
           metaDiv.className = 'member-meta';
 
-          const parts = [];
           if (m.isAdmin) {
             const adm = document.createElement('span');
             adm.className = 'role-admin';
             adm.textContent = 'Админ';
-            parts.push(adm);
+            metaDiv.appendChild(adm);
           } else {
-            parts.push(document.createTextNode('Участник'));
+            metaDiv.appendChild(document.createTextNode('Участник'));
           }
 
-          if (m.isBroadcaster) {
-            parts.push(document.createTextNode(' · Раздает видео'));
-          }
-
+          if (m.isBroadcaster) metaDiv.appendChild(document.createTextNode(' · Видео'));
           if (m.inVoice) {
             const v = document.createElement('span');
             v.className = m.voiceMuted ? '' : 'voice-live';
-            v.textContent = m.voiceMuted ? ' · Микрофон выкл' : (m.speaking ? ' · Говорит' : ' · В голосе');
-            parts.push(v);
+            v.textContent = m.voiceMuted ? ' · Мик выкл' : (m.speaking ? ' · Говорит' : ' · В голосе');
+            metaDiv.appendChild(v);
           }
 
-          for (const node of parts) metaDiv.appendChild(node);
           info.append(nameDiv, metaDiv);
           row.append(av, info);
           el.membersPanel.appendChild(row);
@@ -2704,15 +3312,13 @@
           if (peerCount > 0) {
             el.roomConnectionInfo.textContent =
               state.mode === 'broadcaster'
-                ? 'Идет прямая трансляция по P2P. Можно общаться в чате и голосом.'
+                ? 'Идет прямая трансляция. Чат, рация и голос доступны.'
                 : state.mode === 'viewer'
-                ? (state.allowGuestControl
-                    ? 'Вы смотрите поток от друга. Перемотка ±10 сек и пауза доступны.'
-                    : 'Вы смотрите поток от друга. Сейчас управление плеером только у Админа.')
-                : 'Друзья на связи! Выберите видеофайл или общайтесь в чате и голосом.';
+                ? (state.allowGuestControl ? 'Смотрим поток от друга. Перемотка ±10с и пауза активны.' : 'Смотрим поток от друга. Управление у Админа.')
+                : 'Друзья в комнате! Выберите файл на ПК или общайтесь.';
           } else {
             el.roomConnectionInfo.textContent = state.isRoomHost
-              ? 'Комната открыта. Отправьте другу ссылку — он подключится автоматически.'
+              ? 'Комната открыта. Отправьте ссылку другу — он подключится сам.'
               : 'Подключаемся к комнате по P2P…';
           }
         } else {
@@ -2726,9 +3332,9 @@
           el.roomActiveView.classList.add('hidden');
           el.roomRoleMeta.textContent = 'Не подключено';
         }
+        updateFsHeaderInfo();
       }
 
-      // Оптимизированное обновление таймлайна (без лишних перерисовок DOM на iPhone)
       function updateTransportUI(force = false) {
         const now = performance.now();
         if (!force && now - state.lastTimelineUiTs < 120) return;
@@ -2761,7 +3367,7 @@
           dur = state.remoteState.duration || 0;
           isPaused = state.remoteState.paused;
           title = state.remoteState.fileName || 'Поток от друга';
-          el.streamModeMeta.textContent = 'Просмотр потока';
+          el.streamModeMeta.textContent = 'Просмотр';
         } else {
           el.streamModeMeta.textContent = 'Локальный файл';
         }
@@ -2776,6 +3382,7 @@
             const s = document.createElement('strong');
             s.textContent = title;
             el.nowPlayingTitle.appendChild(s);
+            updateFsHeaderInfo();
           }
         } else if (el.nowPlayingTitle.dataset.text !== '') {
           el.nowPlayingTitle.dataset.text = '';
@@ -2796,17 +3403,13 @@
 
         el.emptyOverlay.classList.toggle('hidden', hasAnyVideo);
 
-        const muted = el.video.muted || el.video.volume === 0;
+        const muted = el.video.muted || state.userMovieVolume === 0;
         el.iconVolOn.classList.toggle('hidden', muted);
         el.iconVolOff.classList.toggle('hidden', !muted);
       }
 
-      /* -----------------------------------------------------------------------
-         7. ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК (ПК И МОБИЛЬНАЯ АДАПТАЦИЯ)
-         ----------------------------------------------------------------------- */
       function applyTabVisibility() {
         const isMobile = window.innerWidth <= 1060;
-
         if (isMobile) {
           el.mTabChat.classList.toggle('active', state.activeMobileTab === 'chat');
           el.mTabPeople.classList.toggle('active', state.activeMobileTab === 'people');
@@ -2815,7 +3418,6 @@
           el.desktopSocialTabs.classList.add('hidden');
           el.roomAndFilePane.classList.toggle('mobile-pane-hidden', state.activeMobileTab !== 'room');
           el.sideColumn.classList.toggle('mobile-pane-hidden', state.activeMobileTab === 'room');
-
           el.voiceBar.classList.toggle('mobile-pane-hidden', state.activeMobileTab !== 'people');
           el.chatPanel.classList.toggle('hidden', state.activeMobileTab !== 'chat');
           el.membersPanel.classList.toggle('hidden', state.activeMobileTab !== 'people');
@@ -2846,14 +3448,15 @@
         const suffix = state.unreadChatCount > 0 ? ` (${state.unreadChatCount})` : '';
         el.dTabChat.textContent = 'Чат' + suffix;
         el.mTabChat.textContent = 'Чат' + suffix;
+        el.fsChatBtnLabel.textContent = 'Чат' + suffix;
       }
 
       /* -----------------------------------------------------------------------
-         8. ПОДКЛЮЧЕНИЕ PEERJS (КОМНАТА, АВТОПОДКЛЮЧЕНИЕ, ПЕРЕПОДКЛЮЧЕНИЕ)
+         9. PEERJS КОМНАТА И DATACHANNEL
          ----------------------------------------------------------------------- */
       function ensurePeerJsLoaded() {
         if (typeof window.Peer !== 'function') {
-          showRoomError('Не удалось загрузить PeerJS с CDN. Проверьте интернет и обновите страницу.');
+          showRoomError('Не удалось загрузить PeerJS с CDN. Проверьте интернет.');
           return false;
         }
         return true;
@@ -2901,7 +3504,7 @@
         state.allowGuestControl = true;
         updateBrowserUrl(null);
         showRoomError('');
-        updateStatusUI('', 'Не в комнате');
+        updateStatusUI('', 'Офлайн');
         rebuildRosterAndRender(false);
         updateTransportUI(true);
 
@@ -2914,20 +3517,18 @@
         showRoomError('');
 
         const code = generateRoomCode(6);
-        const peerId = PEER_PREFIX + code;
-
         state.roomCode = code;
         state.isRoomHost = true;
-        updateStatusUI('waiting', 'Создаем комнату…');
+        updateStatusUI('waiting', 'Создаем…');
 
-        const peer = new window.Peer(peerId, PEER_CONFIG);
+        const peer = new window.Peer(PEER_PREFIX + code, PEER_CONFIG);
         state.peer = peer;
 
         peer.on('open', (id) => {
           state.myPeerId = id;
           state.adminPeerId = id;
           updateBrowserUrl(code);
-          updateStatusUI('waiting', 'Комната открыта');
+          updateStatusUI('waiting', 'Открыта');
           addSystemChatMessage(`Комната ${code} создана. Вы — Админ.`);
           rebuildRosterAndRender(false);
           startBackgroundTimers();
@@ -2947,7 +3548,7 @@
 
         peer.on('disconnected', () => {
           if (state.peer && !state.peer.destroyed) {
-            updateStatusUI('waiting', 'Восстанавливаем связь…');
+            updateStatusUI('waiting', 'Связь…');
             setTimeout(() => {
               if (state.peer && !state.peer.destroyed && state.peer.disconnected) {
                 try { state.peer.reconnect(); } catch (_) {}
@@ -2961,7 +3562,7 @@
         if (!ensurePeerJsLoaded()) return;
         const code = parseRoomCode(rawCode);
         if (!code || code.length < 4) {
-          showRoomError('Введите корректный код комнаты или вставьте ссылку ?room=XXXX.');
+          showRoomError('Введите корректный код комнаты или вставьте ссылку.');
           return;
         }
 
@@ -2972,7 +3573,7 @@
         state.isRoomHost = false;
         el.roomCodeInput.value = code;
         updateBrowserUrl(code);
-        updateStatusUI('waiting', `Вход в ${code}…`);
+        updateStatusUI('waiting', 'Вход…');
 
         const peer = new window.Peer(undefined, PEER_CONFIG);
         state.peer = peer;
@@ -2993,7 +3594,7 @@
 
         peer.on('disconnected', () => {
           if (state.peer && !state.peer.destroyed) {
-            updateStatusUI('waiting', 'Переподключение…');
+            updateStatusUI('waiting', 'Связь…');
             setTimeout(() => {
               if (state.peer && !state.peer.destroyed && state.peer.disconnected) {
                 try { state.peer.reconnect(); } catch (_) {}
@@ -3005,23 +3606,14 @@
 
       function handlePeerError(err) {
         const type = err && err.type ? err.type : 'unknown';
-        let msg = 'Сбой P2P-соединения. Нажмите «Повторить подключение».';
-
-        if (type === 'peer-unavailable') {
-          msg = `Комната ${state.roomCode || ''} пока не открыта или закрылась. Проверьте код.`;
-        } else if (type === 'network' || type === 'server-error' || type === 'socket-error') {
-          msg = 'Потеряна связь с сервером сигналинга PeerJS. Проверьте интернет.';
-        } else if (type === 'browser-incompatible') {
-          msg = 'Ваш браузер не поддерживает WebRTC.';
-        }
-
+        let msg = 'Сбой P2P-соединения. Нажмите «Повторить».';
+        if (type === 'peer-unavailable') msg = `Комната ${state.roomCode || ''} пока не открыта. Проверьте код.`;
+        else if (type === 'network' || type === 'server-error' || type === 'socket-error') msg = 'Потеряна связь с сервером PeerJS.';
+        else if (type === 'browser-incompatible') msg = 'Ваш браузер не поддерживает WebRTC.';
         showRoomError(msg, Boolean(state.roomCode && !state.isRoomHost));
-        updateStatusUI('error', 'Ошибка связи');
+        updateStatusUI('error', 'Ошибка');
       }
 
-      /* -----------------------------------------------------------------------
-         9. DATACHANNEL: ПРОФИЛИ, ЧАТ, РЕАКЦИИ, АДМИН И УПРАВЛЕНИЕ ПЛЕЕРОМ
-         ----------------------------------------------------------------------- */
       function setupDataConnection(conn) {
         const remoteId = conn.peer;
         const entry = state.peers.get(remoteId) || {
@@ -3040,7 +3632,6 @@
           showRoomError('');
           updateStatusUI('connected', 'На связи');
 
-          // Отправляем приветствие, свой профиль и статус голоса
           sendToConn(conn, {
             type: 'hello',
             profile: state.profile,
@@ -3049,13 +3640,10 @@
             hasMedia: state.mode === 'broadcaster' && Boolean(state.localObjectUrl)
           });
 
-          // Если мы раздаем фильм — сразу отправляем таймлайн и медиапоток
           if (state.mode === 'broadcaster' && state.localObjectUrl) {
             broadcastPlaybackState();
             callPeerWithCurrentVideo(remoteId);
           }
-
-          // Если мы уже в голосовом чате — сразу подключаем голос новому участнику
           if (state.inVoice && state.localVoiceStream) {
             callPeerWithVoice(remoteId);
           }
@@ -3079,7 +3667,7 @@
               state.remoteState.hasVideo = false;
               el.soundUnlockOverlay.classList.add('hidden');
             }
-            updateStatusUI('waiting', state.isRoomHost ? 'Комната открыта' : 'Соединение закрыто');
+            updateStatusUI('waiting', state.isRoomHost ? 'Открыта' : 'Отключено');
           } else {
             updateStatusUI('connected', 'На связи');
           }
@@ -3090,9 +3678,7 @@
 
         conn.on('error', () => {
           cleanupPeerEntry(remoteId);
-          if (getOpenPeerCount() === 0) {
-            updateStatusUI('error', 'Связь прервана');
-          }
+          if (getOpenPeerCount() === 0) updateStatusUI('error', 'Разрыв');
           rebuildRosterAndRender(true);
         });
       }
@@ -3118,6 +3704,15 @@
           if (peerId === excludePeerId) continue;
           sendToConn(entry.dataConn, data);
         }
+      }
+
+      function sanitizeProfile(p, fallbackId) {
+        return {
+          uid: (p && p.uid) ? String(p.uid).slice(0, 24) : fallbackId,
+          name: (p && typeof p.name === 'string' && p.name.trim()) ? p.name.trim().slice(0, 24) : 'Друг',
+          color: (p && AVATAR_COLORS.includes(p.color)) ? p.color : AVATAR_COLORS[1],
+          avatar: (p && typeof p.avatar === 'string' && p.avatar.startsWith('data:image/') && p.avatar.length < 40000) ? p.avatar : ''
+        };
       }
 
       function handleDataMessage(remoteId, msg) {
@@ -3148,9 +3743,7 @@
               broadcastPlaybackState();
               callPeerWithCurrentVideo(remoteId);
             }
-            if (state.inVoice && state.localVoiceStream) {
-              callPeerWithVoice(remoteId);
-            }
+            if (state.inVoice && state.localVoiceStream) callPeerWithVoice(remoteId);
             rebuildRosterAndRender(true);
             break;
 
@@ -3175,28 +3768,24 @@
           case 'admin-policy':
             if (typeof msg.allowGuestControl === 'boolean') {
               state.allowGuestControl = msg.allowGuestControl;
-              showHud(state.allowGuestControl ? 'Админ открыл управление для всех' : 'Админ оставил управление только себе');
+              showHud(state.allowGuestControl ? 'Управление открыто для всех' : 'Управление только у Админа');
               updateStatusUI('connected', 'На связи');
               updateTransportUI(true);
             }
             break;
 
           case 'takeover':
-            // Новый участник добавил видео и стал Админом показа
             if (state.mode === 'broadcaster') stopLocalBroadcast();
             state.mode = 'viewer';
             state.adminPeerId = msg.adminPeerId || remoteId;
             state.viewerBroadcasterPeerId = remoteId;
-            if (state.isRoomHost) {
-              broadcastData(msg, remoteId);
-            }
+            if (state.isRoomHost) broadcastData(msg, remoteId);
             updateStatusUI('connected', 'На связи');
             rebuildRosterAndRender(true);
             updateTransportUI(true);
             break;
 
           case 'request-stream':
-            // Зритель нажал «Обновить видеопоток» (помогает на iPhone без перезагрузки страницы!)
             if (state.mode === 'broadcaster' && state.localObjectUrl) {
               callPeerWithCurrentVideo(remoteId);
               broadcastPlaybackState();
@@ -3229,13 +3818,12 @@
           case 'cmd':
             if (state.mode === 'broadcaster' && state.localObjectUrl) {
               if (!state.allowGuestControl && remoteId !== state.adminPeerId) {
-                if (entry) sendToConn(entry.dataConn, { type: 'notify', text: 'Управление сейчас только у Админа' });
+                if (entry) sendToConn(entry.dataConn, { type: 'notify', text: 'Управление только у Админа' });
                 return;
               }
               const actorName = entry && entry.profile ? entry.profile.name : 'Друг';
               executeControlCommand(msg.action, msg.value, actorName);
             } else if (state.isRoomHost) {
-              // Если видео раздает другой участник, пересылаем команду ему
               broadcastData(msg, remoteId);
             }
             break;
@@ -3249,12 +3837,13 @@
                 removeRemoteVoiceAudio(remoteId);
               }
               rebuildRosterAndRender(true);
+              updateDuckingFromSpeech();
             }
             break;
 
           case 'chat-msg':
             if (msg.message) {
-              receiveChatMessage(msg.message);
+              receiveChatMessage(msg.message, false);
               if (state.isRoomHost) broadcastData(msg, remoteId);
             }
             break;
@@ -3268,20 +3857,10 @@
         }
       }
 
-      function sanitizeProfile(p, fallbackId) {
-        return {
-          uid: (p && p.uid) ? String(p.uid).slice(0, 24) : fallbackId,
-          name: (p && typeof p.name === 'string' && p.name.trim()) ? p.name.trim().slice(0, 24) : 'Друг',
-          color: (p && AVATAR_COLORS.includes(p.color)) ? p.color : AVATAR_COLORS[1],
-          avatar: (p && typeof p.avatar === 'string' && p.avatar.startsWith('data:image/') && p.avatar.length < 40000) ? p.avatar : ''
-        };
-      }
-
       function startBackgroundTimers() {
         clearInterval(state.stateBroadcastTimer);
         clearInterval(state.heartbeatTimer);
 
-        // Интервал 1000 мс (вместо 500 мс) — меньше трафика DataChannel и выше плавность на мобилках
         state.stateBroadcastTimer = setInterval(() => {
           if (state.mode === 'broadcaster' && state.localObjectUrl && getOpenPeerCount() > 0) {
             broadcastPlaybackState();
@@ -3289,9 +3868,7 @@
         }, 1000);
 
         state.heartbeatTimer = setInterval(() => {
-          if (getOpenPeerCount() > 0) {
-            broadcastData({ type: 'ping', t: Date.now() });
-          }
+          if (getOpenPeerCount() > 0) broadcastData({ type: 'ping', t: Date.now() });
         }, 6000);
       }
 
@@ -3311,7 +3888,7 @@
       }
 
       /* -----------------------------------------------------------------------
-         10. РАЗДАЧА ЛОКАЛЬНОГО ВИДЕОФАЙЛА (captureStream 30fps + БИТРЕЙТ)
+         10. РАЗДАЧА И ПРИЕМ ВИДЕОПОТОКА
          ----------------------------------------------------------------------- */
       function stopLocalBroadcast() {
         clearTimeout(state.audioCheckTimer);
@@ -3344,19 +3921,16 @@
         el.soundUnlockOverlay.classList.add('hidden');
 
         if (!supportsCaptureStream()) {
-          showMediaWarning(
-            'Этот браузер не поддерживает captureStream() для раздачи видеофайла (ограничение Safari). Раздавайте видео с ПК через Chrome, Edge, Яндекс Браузер или Firefox.'
-          );
+          showMediaWarning('Этот браузер не поддерживает captureStream() для раздачи видео. Используйте Chrome, Edge или Firefox на ПК.');
         }
 
         const lower = file.name.toLowerCase();
         if (lower.endsWith('.mkv') || lower.endsWith('.avi')) {
-          showMediaWarning('Выбран MKV/AVI. Если нет звука, перекодируйте аудиодорожку в AAC командой ffmpeg из подсказки ниже.');
+          showMediaWarning('Выбран MKV/AVI. Если нет звука, перекодируйте аудио в AAC командой ffmpeg ниже.');
         }
 
         stopLocalBroadcast();
 
-        // Тот, кто добавил видео, становится Админом показа
         state.mode = 'broadcaster';
         if (state.myPeerId) state.adminPeerId = state.myPeerId;
         state.localFileName = file.name;
@@ -3368,22 +3942,20 @@
         el.video.srcObject = null;
         el.video.src = state.localObjectUrl;
         el.video.muted = false;
-        el.video.volume = Number(el.volumeSlider.value) || 1;
+        el.video.volume = state.userMovieVolume;
 
         el.fileMetaLine.classList.remove('hidden');
         el.fileMetaLine.textContent = `${file.name} · ${formatBytes(file.size)}`;
 
         updateStatusUI(
           getOpenPeerCount() > 0 ? 'connected' : (state.roomCode ? 'waiting' : ''),
-          getOpenPeerCount() > 0 ? 'На связи' : (state.roomCode ? 'Комната открыта' : 'Локальный режим')
+          getOpenPeerCount() > 0 ? 'На связи' : (state.roomCode ? 'Открыта' : 'Локально')
         );
         rebuildRosterAndRender(true);
         updateTransportUI(true);
 
-        el.video.play().then(() => {
-          captureAndDistributeStream();
-        }).catch(() => {
-          showHud('Нажмите «Плей», чтобы начать показ');
+        el.video.play().then(() => captureAndDistributeStream()).catch(() => {
+          showHud('Нажмите «Плей» для старта');
         });
       }
 
@@ -3403,14 +3975,11 @@
         clearTimeout(state.audioCheckTimer);
         state.audioCheckTimer = setTimeout(() => {
           if (state.mode === 'broadcaster' && state.localStream && state.localStream.getAudioTracks().length === 0) {
-            showMediaWarning('У видео не найдена поддерживаемая аудиодорожка (возможно, AC3/DTS в MKV).');
+            showMediaWarning('Не найдена поддерживаемая аудиодорожка (возможно, AC3/DTS в MKV).');
           }
         }, 1200);
 
-        for (const remoteId of state.peers.keys()) {
-          callPeerWithCurrentVideo(remoteId);
-        }
-
+        for (const remoteId of state.peers.keys()) callPeerWithCurrentVideo(remoteId);
         broadcastPlaybackState();
         updateTransportUI(true);
       }
@@ -3423,37 +3992,26 @@
         if (!state.localStream || state.localStream.getVideoTracks().length === 0) {
           const fresh = captureVideoStream(el.video);
           if (fresh && fresh.getVideoTracks().length > 0) state.localStream = fresh;
-          else {
-            state.pendingStreamCall = true;
-            return;
-          }
+          else { state.pendingStreamCall = true; return; }
         }
 
         if (entry.movieCall) {
           try { entry.movieCall.close(); } catch (_) {}
         }
 
-        // Метим видеозвонок метаданными kind: 'movie', чтобы не пересекался с голосовым чатом
-        const call = state.peer.call(remoteId, state.localStream, {
-          metadata: { kind: 'movie' }
-        });
+        const call = state.peer.call(remoteId, state.localStream, { metadata: { kind: 'movie' } });
         entry.movieCall = call;
-
         applyBitrateToCall(call, state.maxVideoBitrate);
 
-        call.on('close', () => {
-          if (entry.movieCall === call) entry.movieCall = null;
-        });
-        call.on('error', () => {
-          if (entry.movieCall === call) entry.movieCall = null;
-        });
+        call.on('close', () => { if (entry.movieCall === call) entry.movieCall = null; });
+        call.on('error', () => { if (entry.movieCall === call) entry.movieCall = null; });
       }
 
       function applyBitrateToCall(call, maxBps) {
         try {
           const pc = call && call.peerConnection;
           if (!pc) return;
-          const tune = () => {
+          setTimeout(() => {
             try {
               const senders = pc.getSenders ? pc.getSenders() : [];
               for (const sender of senders) {
@@ -3468,23 +4026,17 @@
                 }
               }
             } catch (_) {}
-          };
-          setTimeout(tune, 700);
+          }, 700);
         } catch (_) {}
       }
 
-      /* -----------------------------------------------------------------------
-         11. ПРИЕМ ВХОДЯЩИХ WEBRTC-ПОТОКОВ (ФИЛЬМ И ГОЛОС РАЗДЕЛЬНО)
-         ----------------------------------------------------------------------- */
       function handleIncomingCall(call) {
         const kind = (call.metadata && call.metadata.kind) ? call.metadata.kind : 'movie';
-
         if (kind === 'voice') {
           handleIncomingVoiceCall(call);
           return;
         }
 
-        // Прием видеопотока фильма (не запрашивает камеру/микрофон)
         call.answer();
         if (state.activeIncomingMovieCall && state.activeIncomingMovieCall !== call) {
           try { state.activeIncomingMovieCall.close(); } catch (_) {}
@@ -3506,14 +4058,14 @@
           attemptViewerPlaybackWithSound();
         });
 
-        // Автовосстановление при просадке мобильной сети без перезагрузки страницы
         if (call.peerConnection) {
           call.peerConnection.addEventListener('iceconnectionstatechange', () => {
             const st = call.peerConnection.iceConnectionState;
             if (st === 'failed' || st === 'disconnected') {
-              showHud('Сеть просела — восстанавливаем поток…');
+              showHud('Восстанавливаем видеопоток…');
               setTimeout(() => {
-                if (state.mode === 'viewer' && call.peerConnection && (call.peerConnection.iceConnectionState === 'failed' || call.peerConnection.iceConnectionState === 'disconnected')) {
+                if (state.mode === 'viewer' && call.peerConnection &&
+                  (call.peerConnection.iceConnectionState === 'failed' || call.peerConnection.iceConnectionState === 'disconnected')) {
                   requestStreamRefresh();
                 }
               }, 2200);
@@ -3528,7 +4080,7 @@
 
       async function attemptViewerPlaybackWithSound() {
         el.video.muted = false;
-        el.video.volume = Number(el.volumeSlider.value) || 1;
+        el.video.volume = state.userMovieVolume;
         try {
           await el.video.play();
           el.soundUnlockOverlay.classList.add('hidden');
@@ -3547,13 +4099,11 @@
         if (state.mode !== 'viewer') return;
         broadcastData({ type: 'request-stream' });
         showHud('Обновляем видеопоток…');
-        if (el.video.srcObject) {
-          el.video.play().catch(() => {});
-        }
+        if (el.video.srcObject) el.video.play().catch(() => {});
       }
 
       /* -----------------------------------------------------------------------
-         12. ГОЛОСОВОЙ ЧАТ (WEBRTC AUDIO + ЭХОПОДАВЛЕНИЕ + ИНДИКАТОР РЕЧИ)
+         11. ГОЛОСОВОЙ КАНАЛ (МИКРОФОН + DEAFEN + ГРОМКОСТЬ + АВТОПРИГЛУШЕНИЕ)
          ----------------------------------------------------------------------- */
       function ensureVoiceAudioCtx() {
         if (!state.voiceAudioCtx) {
@@ -3593,8 +4143,7 @@
             item.analyser.getByteFrequencyData(item.data);
             let sum = 0;
             for (let i = 0; i < item.data.length; i++) sum += item.data[i];
-            const avg = sum / item.data.length;
-            const speakingNow = avg > 18;
+            const speakingNow = (sum / item.data.length) > 18;
 
             if (key === 'self') {
               const effective = state.inVoice && !state.voiceMuted && speakingNow;
@@ -3612,27 +4161,24 @@
             }
           }
 
-          if (changed) rebuildRosterAndRender(false);
+          if (changed) {
+            rebuildRosterAndRender(false);
+            updateDuckingFromSpeech();
+          }
         }, 160);
       }
 
       async function joinVoiceChat() {
         showVoiceError('');
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showVoiceError('Микрофон недоступен в этом браузере или открыт без HTTPS.');
+          showVoiceError('Микрофон недоступен (требуется HTTPS).');
           return;
         }
-
         try {
           const stream = await navigator.mediaDevices.getUserMedia({
-            audio: {
-              echoCancellation: true,
-              noiseSuppression: true,
-              autoGainControl: true
-            },
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
             video: false
           });
-
           state.localVoiceStream = stream;
           state.inVoice = true;
           state.voiceMuted = false;
@@ -3640,17 +4186,13 @@
           attachVoiceMeter('self', stream);
           unlockAllRemoteVoiceAudios();
 
-          // Подключаем голос всем участникам комнаты
-          for (const remoteId of state.peers.keys()) {
-            callPeerWithVoice(remoteId);
-          }
-
+          for (const remoteId of state.peers.keys()) callPeerWithVoice(remoteId);
           broadcastData({ type: 'voice-state', inVoice: true, voiceMuted: false });
           updateVoiceUI();
           rebuildRosterAndRender(true);
           showHud('Вы в голосовом чате');
-        } catch (err) {
-          showVoiceError('Не удалось получить доступ к микрофону. Разрешите доступ в настройках браузера.');
+        } catch (_) {
+          showVoiceError('Нет доступа к микрофону. Разрешите микрофон в браузере.');
         }
       }
 
@@ -3673,44 +4215,48 @@
 
         if (!silent) {
           broadcastData({ type: 'voice-state', inVoice: false, voiceMuted: false });
-          showHud('Вы вышли из голосового чата');
+          showHud('Вы вышли из голоса');
         }
-
         renderHeaderProfile();
         updateVoiceUI();
         rebuildRosterAndRender(!silent);
+        updateDuckingFromSpeech();
       }
 
       function toggleVoiceMute() {
         if (!state.inVoice || !state.localVoiceStream) return;
         state.voiceMuted = !state.voiceMuted;
-        for (const track of state.localVoiceStream.getAudioTracks()) {
-          track.enabled = !state.voiceMuted;
-        }
+        for (const track of state.localVoiceStream.getAudioTracks()) track.enabled = !state.voiceMuted;
         if (state.voiceMuted) state.mySpeaking = false;
         broadcastData({ type: 'voice-state', inVoice: true, voiceMuted: state.voiceMuted });
         renderHeaderProfile();
         updateVoiceUI();
         rebuildRosterAndRender(true);
+        showHud(state.voiceMuted ? 'Микрофон выключен' : 'Микрофон включен');
+      }
+
+      function toggleVoiceDeafen() {
+        state.voiceDeafened = !state.voiceDeafened;
+        for (const audio of state.remoteVoiceEls.values()) {
+          audio.muted = state.voiceDeafened;
+        }
+        if (state.voiceDeafened && state.activeClipAudio) {
+          state.activeClipAudio.pause();
+        }
+        updateVoiceUI();
+        updateDuckingFromSpeech();
+        showHud(state.voiceDeafened ? 'Звук собеседников выключен' : 'Звук собеседников включен');
       }
 
       function callPeerWithVoice(remoteId) {
         if (!state.peer || !state.inVoice || !state.localVoiceStream) return;
         const entry = state.peers.get(remoteId);
         if (!entry || !entry.dataConn || !entry.dataConn.open) return;
+        if (entry.voiceCall) { try { entry.voiceCall.close(); } catch (_) {} }
 
-        if (entry.voiceCall) {
-          try { entry.voiceCall.close(); } catch (_) {}
-        }
-
-        const call = state.peer.call(remoteId, state.localVoiceStream, {
-          metadata: { kind: 'voice' }
-        });
+        const call = state.peer.call(remoteId, state.localVoiceStream, { metadata: { kind: 'voice' } });
         entry.voiceCall = call;
-
-        call.on('stream', (remoteAudioStream) => {
-          attachRemoteVoiceAudio(remoteId, remoteAudioStream);
-        });
+        call.on('stream', (remoteAudioStream) => attachRemoteVoiceAudio(remoteId, remoteAudioStream));
         call.on('close', () => {
           if (entry.voiceCall === call) entry.voiceCall = null;
           removeRemoteVoiceAudio(remoteId);
@@ -3720,18 +4266,11 @@
       function handleIncomingVoiceCall(call) {
         const remoteId = call.peer;
         const entry = state.peers.get(remoteId);
-
-        // Если мы сами в голосе — отвечаем своим микрофоном, иначе слушаем в режиме приема
-        if (state.inVoice && state.localVoiceStream) {
-          call.answer(state.localVoiceStream);
-        } else {
-          call.answer();
-        }
+        if (state.inVoice && state.localVoiceStream) call.answer(state.localVoiceStream);
+        else call.answer();
 
         if (entry) {
-          if (entry.voiceCall && entry.voiceCall !== call) {
-            try { entry.voiceCall.close(); } catch (_) {}
-          }
+          if (entry.voiceCall && entry.voiceCall !== call) { try { entry.voiceCall.close(); } catch (_) {} }
           entry.voiceCall = call;
           entry.inVoice = true;
         }
@@ -3740,7 +4279,6 @@
           attachRemoteVoiceAudio(remoteId, remoteAudioStream);
           rebuildRosterAndRender(false);
         });
-
         call.on('close', () => {
           if (entry && entry.voiceCall === call) entry.voiceCall = null;
           removeRemoteVoiceAudio(remoteId);
@@ -3755,16 +4293,16 @@
         audio.playsInline = true;
         audio.srcObject = stream;
         audio.volume = state.voiceVolume;
+        audio.muted = state.voiceDeafened;
         el.voiceAudioBucket.appendChild(audio);
         state.remoteVoiceEls.set(peerId, audio);
 
         attachVoiceMeter(peerId, stream);
-        el.voiceVolumeRow.classList.remove('hidden');
+        updateVoiceUI();
 
         audio.play().then(() => {
           el.btnUnlockVoiceAudio.classList.add('hidden');
         }).catch(() => {
-          // На iOS Safari может потребоваться явный тап для запуска звука голоса
           el.btnUnlockVoiceAudio.classList.remove('hidden');
         });
       }
@@ -3778,51 +4316,264 @@
           state.remoteVoiceEls.delete(peerId);
         }
         state.voiceAnalyzers.delete(peerId);
-        if (state.remoteVoiceEls.size === 0 && !state.inVoice) {
-          el.voiceVolumeRow.classList.add('hidden');
-          el.btnUnlockVoiceAudio.classList.add('hidden');
-        }
+        updateVoiceUI();
+        updateDuckingFromSpeech();
       }
 
       function unlockAllRemoteVoiceAudios() {
         let anyBlocked = false;
         for (const audio of state.remoteVoiceEls.values()) {
           audio.volume = state.voiceVolume;
+          audio.muted = state.voiceDeafened;
           audio.play().catch(() => { anyBlocked = true; });
         }
         if (!anyBlocked) el.btnUnlockVoiceAudio.classList.add('hidden');
       }
 
       function updateVoiceUI() {
+        const hasRemoteAudio = state.remoteVoiceEls.size > 0;
         if (state.inVoice) {
-          el.voiceStatusText.textContent = state.voiceMuted ? 'Микрофон выкл' : 'В эфире';
+          el.voiceStatusText.textContent = state.voiceMuted ? 'Микрофон выкл' : 'В голосе';
           el.voiceStatusText.style.color = state.voiceMuted ? 'var(--text-secondary)' : 'var(--status-ok)';
-          el.btnJoinVoice.className = 'btn btn-danger btn-sm';
+          el.btnJoinVoice.className = 'btn btn-danger btn-sm span-2';
           el.voiceJoinLabel.textContent = 'Выйти из голоса';
+
           el.btnVoiceMute.classList.remove('hidden');
           el.btnVoiceMute.className = state.voiceMuted ? 'btn btn-danger btn-sm' : 'btn btn-ok btn-sm';
-          el.voiceMuteLabel.textContent = state.voiceMuted ? 'Микрофон выкл' : 'Микрофон вкл';
-          el.voiceVolumeRow.classList.remove('hidden');
+          el.voiceMuteLabel.textContent = state.voiceMuted ? 'Мик выкл' : 'Мик вкл';
+
+          el.btnVoiceDeafen.classList.remove('hidden');
+          el.btnVoiceDeafen.className = state.voiceDeafened ? 'btn btn-danger btn-sm' : 'btn btn-sm';
+          el.voiceDeafenLabel.textContent = state.voiceDeafened ? 'Друзья выкл' : 'Друзья вкл';
+
+          el.btnFsVoiceMute.classList.remove('hidden');
+          el.fsVoiceMuteLabel.textContent = state.voiceMuted ? 'Мик выкл' : 'Мик вкл';
+          el.btnFsVoiceMute.classList.toggle('recording', state.voiceMuted);
         } else {
-          el.voiceStatusText.textContent = state.remoteVoiceEls.size > 0 ? 'Слушаете друзей' : 'Выключен';
+          el.voiceStatusText.textContent = hasRemoteAudio ? 'Слушаете друзей' : 'Не в голосе';
           el.voiceStatusText.style.color = 'var(--text-muted)';
-          el.btnJoinVoice.className = 'btn btn-soft btn-sm';
+          el.btnJoinVoice.className = 'btn btn-soft btn-sm span-2';
           el.voiceJoinLabel.textContent = 'Войти в голос';
+
           el.btnVoiceMute.classList.add('hidden');
-          if (state.remoteVoiceEls.size === 0) el.voiceVolumeRow.classList.add('hidden');
+          el.btnVoiceDeafen.classList.toggle('hidden', !hasRemoteAudio);
+          if (hasRemoteAudio) {
+            el.btnVoiceDeafen.className = state.voiceDeafened ? 'btn btn-danger btn-sm span-2' : 'btn btn-sm span-2';
+            el.voiceDeafenLabel.textContent = state.voiceDeafened ? 'Друзья выкл' : 'Друзья вкл';
+          }
+          el.btnFsVoiceMute.classList.add('hidden');
         }
+
+        el.voiceVolumeRow.classList.toggle('hidden', !state.inVoice && !hasRemoteAudio);
+        el.duckingLabel.textContent = `Автоприглушение видео: ${state.autoDucking ? 'Вкл' : 'Выкл'}`;
       }
 
       /* -----------------------------------------------------------------------
-         13. ТЕКСТОВЫЙ ЧАТ (СООБЩЕНИЯ, ОТВЕТЫ, РЕАКЦИИ)
+         12. РЕЖИМ РАЦИИ (PUSH-TO-TALK: ЗАЖАЛ — СКАЗАЛ — ПРИЛЕТЕЛО И ПРОИГРАЛОСЬ)
+         ----------------------------------------------------------------------- */
+      function pickSupportedAudioMime() {
+        if (typeof window.MediaRecorder !== 'function') return '';
+        const candidates = [
+          'audio/webm;codecs=opus',
+          'audio/mp4',
+          'audio/webm',
+          'audio/ogg;codecs=opus'
+        ];
+        for (const mime of candidates) {
+          if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(mime)) return mime;
+        }
+        return '';
+      }
+
+      function setPttVisualState(active, sec = 0) {
+        const allBtns = [el.btnMainPtt, el.btnChatPtt, el.btnFsDrawerPtt, el.btnFsPtt];
+        for (const b of allBtns) b.classList.toggle('recording', active);
+
+        el.mainPttLabel.textContent = active ? `Говорите… ${formatTime(sec)} (отпустите)` : 'Рация: зажми и скажи';
+        el.fsPttLabel.textContent = active ? formatTime(sec) : 'Рация';
+      }
+
+      async function startPttRecording() {
+        if (state.pttRecording) return;
+        showVoiceError('');
+
+        if (typeof window.MediaRecorder !== 'function' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showVoiceError('Запись рации не поддерживается в этом браузере или без HTTPS.');
+          return;
+        }
+
+        try {
+          let recordStream = null;
+          if (state.localVoiceStream && state.localVoiceStream.getAudioTracks().some((t) => t.readyState === 'live')) {
+            recordStream = new MediaStream(state.localVoiceStream.getAudioTracks().map((t) => t.clone()));
+            state.pttTempStream = recordStream;
+          } else {
+            recordStream = await navigator.mediaDevices.getUserMedia({
+              audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+              video: false
+            });
+            state.pttTempStream = recordStream;
+          }
+
+          const mime = pickSupportedAudioMime();
+          const recorder = mime
+            ? new MediaRecorder(recordStream, { mimeType: mime, audioBitsPerSecond: 32000 })
+            : new MediaRecorder(recordStream);
+
+          state.pttRecorder = recorder;
+          state.pttChunks = [];
+          state.pttRecording = true;
+          state.pttStartedAt = Date.now();
+
+          setPttVisualState(true, 0);
+          showFsHudTemporarily();
+
+          recorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) state.pttChunks.push(ev.data);
+          };
+
+          recorder.onstop = () => {
+            const elapsedMs = Date.now() - state.pttStartedAt;
+            const chunks = state.pttChunks.slice();
+            cleanupPttMedia();
+
+            if (elapsedMs < 350 || chunks.length === 0) {
+              showHud('Удерживайте кнопку рации, пока говорите');
+              return;
+            }
+
+            const blob = new Blob(chunks, { type: recorder.mimeType || mime || 'audio/webm' });
+            if (blob.size > 260000) {
+              showHud('Голосовое слишком длинное — сократите до 15 сек');
+              return;
+            }
+
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              if (typeof reader.result !== 'string') return;
+              const durationSec = Math.max(1, Math.round(elapsedMs / 1000));
+              sendVoiceClipMessage(reader.result, durationSec);
+            };
+            reader.readAsDataURL(blob);
+          };
+
+          recorder.start();
+
+          state.pttTimerInterval = setInterval(() => {
+            if (!state.pttRecording) return;
+            const sec = Math.floor((Date.now() - state.pttStartedAt) / 1000);
+            setPttVisualState(true, sec);
+          }, 250);
+
+          // Максимум 18 секунд на одну реплику в рацию
+          state.pttMaxTimeout = setTimeout(() => {
+            stopPttRecording();
+          }, 18000);
+        } catch (_) {
+          cleanupPttMedia();
+          showVoiceError('Не удалось включить микрофон для рации.');
+        }
+      }
+
+      function stopPttRecording() {
+        if (!state.pttRecording) return;
+        state.pttRecording = false;
+        clearInterval(state.pttTimerInterval);
+        clearTimeout(state.pttMaxTimeout);
+        setPttVisualState(false, 0);
+
+        if (state.pttRecorder && state.pttRecorder.state !== 'inactive') {
+          try { state.pttRecorder.stop(); } catch (_) { cleanupPttMedia(); }
+        } else {
+          cleanupPttMedia();
+        }
+        showFsHudTemporarily();
+      }
+
+      function cleanupPttMedia() {
+        state.pttRecording = false;
+        clearInterval(state.pttTimerInterval);
+        clearTimeout(state.pttMaxTimeout);
+        setPttVisualState(false, 0);
+        if (state.pttTempStream) {
+          for (const t of state.pttTempStream.getTracks()) t.stop();
+          state.pttTempStream = null;
+        }
+        state.pttRecorder = null;
+        state.pttChunks = [];
+      }
+
+      function bindPttButton(buttonEl) {
+        buttonEl.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          if (buttonEl.setPointerCapture) {
+            try { buttonEl.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+          startPttRecording();
+        });
+        buttonEl.addEventListener('pointerup', (e) => {
+          e.preventDefault();
+          stopPttRecording();
+        });
+        buttonEl.addEventListener('pointercancel', () => stopPttRecording());
+        buttonEl.addEventListener('contextmenu', (e) => e.preventDefault());
+      }
+
+      function playVoiceClip(msg) {
+        if (!msg || !msg.audioData) return;
+
+        // Повторный клик по играющему голосовому — пауза
+        if (state.activeClipAudio && state.activeClipMsgId === msg.id && !state.activeClipAudio.paused) {
+          state.activeClipAudio.pause();
+          state.activeClipAudio = null;
+          state.activeClipMsgId = null;
+          updateDuckingFromSpeech();
+          renderAllChatMessages(false);
+          return;
+        }
+
+        if (state.activeClipAudio) {
+          try { state.activeClipAudio.pause(); } catch (_) {}
+        }
+
+        const audio = new Audio(msg.audioData);
+        audio.volume = state.voiceVolume;
+        state.activeClipAudio = audio;
+        state.activeClipMsgId = msg.id;
+
+        updateDuckingFromSpeech();
+        renderAllChatMessages(false);
+
+        const finish = () => {
+          if (state.activeClipAudio === audio) {
+            state.activeClipAudio = null;
+            state.activeClipMsgId = null;
+            updateDuckingFromSpeech();
+            renderAllChatMessages(false);
+          }
+        };
+
+        audio.addEventListener('ended', finish);
+        audio.addEventListener('error', finish);
+        audio.play().catch(() => {
+          finish();
+          showHud('Нажмите на голосовое в чате, чтобы прослушать');
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         13. ТЕКСТОВЫЙ ЧАТ, ГОЛОСОВЫЕ КЛИПЫ, ОТВЕТЫ И РЕАКЦИИ (СИНХРОН В 2 СПИСКА)
          ----------------------------------------------------------------------- */
       function addSystemChatMessage(text) {
-        el.chatEmpty.classList.add('hidden');
-        const div = document.createElement('div');
-        div.className = 'chat-system';
-        div.textContent = text;
-        el.chatMessages.appendChild(div);
-        el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
+        const sysMsg = {
+          id: 'sys' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+          kind: 'system',
+          text,
+          time: Date.now()
+        };
+        state.messages.push(sysMsg);
+        if (state.messages.length > 150) state.messages.shift();
+        renderAllChatMessages(true);
       }
 
       function sendChatMessage(rawText) {
@@ -3831,6 +4582,7 @@
 
         const message = {
           id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          kind: 'text',
           senderUid: state.profile.uid,
           name: state.profile.name,
           color: state.profile.color,
@@ -3847,20 +4599,57 @@
         clearReplyTarget();
       }
 
+      function sendVoiceClipMessage(audioData, durationSec) {
+        const message = {
+          id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          kind: 'voice',
+          senderUid: state.profile.uid,
+          name: state.profile.name,
+          color: state.profile.color,
+          avatar: state.profile.avatar,
+          isAdmin: isSelfAdmin(),
+          text: `Голосовое (${formatTime(durationSec)})`,
+          audioData,
+          durationSec,
+          time: Date.now(),
+          replyTo: state.replyTarget ? { ...state.replyTarget } : null,
+          reactions: {}
+        };
+
+        receiveChatMessage(message, true);
+        broadcastData({ type: 'chat-msg', message });
+        clearReplyTarget();
+        showHud('Отправлено в рацию');
+      }
+
       function receiveChatMessage(message, isLocal = false) {
         if (state.messages.some((m) => m.id === message.id)) return;
         state.messages.push(message);
         if (state.messages.length > 150) state.messages.shift();
 
-        renderAllChatMessages();
+        renderAllChatMessages(true);
 
-        // Подсчет непрочитанных сообщений, если вкладка чата сейчас скрыта
+        // Если прилетело голосовое по рации от друга — автоматически проигрываем (как настоящая рация!) с приглушением фильма
+        if (!isLocal && message.kind === 'voice' && !state.voiceDeafened) {
+          playVoiceClip(message);
+        }
+
+        // В полноэкранном режиме красиво показываем прилетающее сообщение поверх видео, если шторка чата закрыта
+        if (!isLocal && state.isFullscreen && !state.fsDrawerOpen) {
+          pushFloatingOverlayBubble(message);
+        }
+
         const isMobile = window.innerWidth <= 1060;
-        const chatHidden = isMobile ? state.activeMobileTab !== 'chat' : state.activeDesktopTab !== 'chat';
+        const chatHidden = state.isFullscreen
+          ? !state.fsDrawerOpen
+          : (isMobile ? state.activeMobileTab !== 'chat' : state.activeDesktopTab !== 'chat');
+
         if (!isLocal && chatHidden) {
           state.unreadChatCount++;
           updateChatTabBadges();
-          showHud(`${message.name}: ${message.text.slice(0, 42)}`);
+          if (!state.isFullscreen) {
+            showHud(message.kind === 'voice' ? `${message.name} (рация)` : `${message.name}: ${message.text.slice(0, 40)}`);
+          }
         }
       }
 
@@ -3883,156 +4672,196 @@
 
       function toggleReaction(msgId, emoji) {
         applyChatReaction(msgId, emoji, state.profile.uid);
-        broadcastData({
-          type: 'chat-react',
-          msgId,
-          emoji,
-          actorUid: state.profile.uid
-        });
+        broadcastData({ type: 'chat-react', msgId, emoji, actorUid: state.profile.uid });
       }
 
       function setReplyTarget(msg) {
         state.replyTarget = {
           id: msg.id,
           name: msg.name,
-          text: msg.text.slice(0, 90)
+          text: (msg.text || 'Голосовое').slice(0, 80)
         };
-        el.chatReplyText.textContent = `Ответ для ${msg.name}: ${state.replyTarget.text}`;
+        const label = `Ответ для ${msg.name}: ${state.replyTarget.text}`;
+        el.chatReplyText.textContent = label;
+        el.fsChatReplyText.textContent = label;
         el.chatReplyBanner.classList.remove('hidden');
-        el.chatInput.focus();
+        el.fsChatReplyBanner.classList.remove('hidden');
+
+        if (state.isFullscreen && state.fsDrawerOpen) el.fsChatInput.focus();
+        else el.chatInput.focus();
       }
 
       function clearReplyTarget() {
         state.replyTarget = null;
         el.chatReplyBanner.classList.add('hidden');
+        el.fsChatReplyBanner.classList.add('hidden');
       }
 
-      function renderAllChatMessages(scrollToBottom = true) {
-        const prevScrollTop = el.chatMessages.scrollTop;
-        el.chatMessages.textContent = '';
-
-        if (state.messages.length === 0) {
-          el.chatEmpty.classList.remove('hidden');
-          el.chatMessages.appendChild(el.chatEmpty);
-          return;
+      function buildMessageDom(msg, containerEl) {
+        if (msg.kind === 'system') {
+          const sys = document.createElement('div');
+          sys.className = 'chat-system';
+          sys.textContent = msg.text;
+          return sys;
         }
 
-        for (const msg of state.messages) {
-          const item = document.createElement('div');
-          item.className = 'chat-msg';
-          item.dataset.msgId = msg.id;
+        const item = document.createElement('div');
+        item.className = 'chat-msg';
+        item.dataset.msgId = msg.id;
 
-          const av = document.createElement('div');
-          av.className = 'avatar';
-          renderAvatarElement(av, { name: msg.name, color: msg.color, avatar: msg.avatar }, false);
+        const av = document.createElement('div');
+        av.className = 'avatar';
+        renderAvatarElement(av, { name: msg.name, color: msg.color, avatar: msg.avatar }, false);
 
-          const body = document.createElement('div');
-          body.className = 'chat-msg-body';
+        const body = document.createElement('div');
+        body.className = 'chat-msg-body';
 
-          const head = document.createElement('div');
-          head.className = 'chat-msg-head';
+        const head = document.createElement('div');
+        head.className = 'chat-msg-head';
 
-          const author = document.createElement('span');
-          author.className = 'chat-author';
-          author.textContent = msg.name;
-          head.appendChild(author);
+        const author = document.createElement('span');
+        author.className = 'chat-author';
+        author.textContent = msg.name;
+        head.appendChild(author);
 
-          if (msg.isAdmin) {
-            const role = document.createElement('span');
-            role.className = 'chat-role';
-            role.textContent = 'Админ';
-            head.appendChild(role);
-          }
+        if (msg.isAdmin) {
+          const role = document.createElement('span');
+          role.className = 'chat-role';
+          role.textContent = 'Админ';
+          head.appendChild(role);
+        }
 
-          const time = document.createElement('span');
-          time.className = 'chat-time';
-          time.textContent = formatClock(msg.time);
-          head.appendChild(time);
+        const time = document.createElement('span');
+        time.className = 'chat-time';
+        time.textContent = formatClock(msg.time);
+        head.appendChild(time);
+        body.appendChild(head);
 
-          body.appendChild(head);
+        if (msg.replyTo) {
+          const quote = document.createElement('div');
+          quote.className = 'chat-reply-quote';
+          const qa = document.createElement('strong');
+          qa.textContent = msg.replyTo.name + ': ';
+          quote.append(qa, document.createTextNode(msg.replyTo.text));
+          quote.addEventListener('click', () => {
+            const targetEl = containerEl.querySelector(`[data-msg-id="${msg.replyTo.id}"]`);
+            if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+          body.appendChild(quote);
+        }
 
-          // Цитата ответа, если сообщение является ответом на другое
-          if (msg.replyTo) {
-            const quote = document.createElement('div');
-            quote.className = 'chat-reply-quote';
-            const qAuthor = document.createElement('strong');
-            qAuthor.textContent = msg.replyTo.name + ': ';
-            quote.append(qAuthor, document.createTextNode(msg.replyTo.text));
-            quote.addEventListener('click', () => {
-              const targetEl = el.chatMessages.querySelector(`[data-msg-id="${msg.replyTo.id}"]`);
-              if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            });
-            body.appendChild(quote);
-          }
+        if (msg.kind === 'voice' && msg.audioData) {
+          const clipBox = document.createElement('div');
+          clipBox.className = 'voice-clip-box';
 
+          const isPlayingThis = state.activeClipMsgId === msg.id && state.activeClipAudio && !state.activeClipAudio.paused;
+          const playBtn = document.createElement('button');
+          playBtn.type = 'button';
+          playBtn.className = 'voice-clip-play';
+          playBtn.setAttribute('aria-label', isPlayingThis ? 'Пауза' : 'Прослушать голосовое');
+          playBtn.innerHTML = isPlayingThis
+            ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+            : '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+          playBtn.addEventListener('click', () => playVoiceClip(msg));
+
+          const info = document.createElement('div');
+          info.className = 'voice-clip-info';
+          const lbl = document.createElement('span');
+          lbl.className = 'voice-clip-label';
+          lbl.textContent = isPlayingThis ? 'Играет…' : 'Рация';
+          const dur = document.createElement('span');
+          dur.className = 'voice-clip-dur';
+          dur.textContent = formatTime(msg.durationSec || 1);
+          info.append(lbl, dur);
+
+          clipBox.append(playBtn, info);
+          body.appendChild(clipBox);
+        } else {
           const textEl = document.createElement('p');
           textEl.className = 'chat-text';
           textEl.textContent = msg.text;
           body.appendChild(textEl);
-
-          // Реакции и кнопки Ответить / Добавить реакцию
-          const footer = document.createElement('div');
-          footer.className = 'chat-msg-footer';
-
-          const reactions = msg.reactions || {};
-          for (const [emoji, users] of Object.entries(reactions)) {
-            if (!Array.isArray(users) || users.length === 0) continue;
-            const rBtn = document.createElement('button');
-            rBtn.type = 'button';
-            rBtn.className = 'react-btn' + (users.includes(state.profile.uid) ? ' mine' : '');
-            rBtn.textContent = `${emoji} ${users.length}`;
-            rBtn.addEventListener('click', () => toggleReaction(msg.id, emoji));
-            footer.appendChild(rBtn);
-          }
-
-          const replyBtn = document.createElement('button');
-          replyBtn.type = 'button';
-          replyBtn.className = 'msg-action-link';
-          replyBtn.textContent = 'Ответить';
-          replyBtn.addEventListener('click', () => setReplyTarget(msg));
-          footer.appendChild(replyBtn);
-
-          const addReactBtn = document.createElement('button');
-          addReactBtn.type = 'button';
-          addReactBtn.className = 'msg-action-link';
-          addReactBtn.textContent = '+ Реакция';
-          addReactBtn.addEventListener('click', () => {
-            const existing = footer.querySelector('.quick-react-strip');
-            if (existing) {
-              existing.remove();
-              return;
-            }
-            const strip = document.createElement('div');
-            strip.className = 'quick-react-strip';
-            for (const em of QUICK_REACTIONS) {
-              const eb = document.createElement('button');
-              eb.type = 'button';
-              eb.className = 'quick-react-emoji';
-              eb.textContent = em;
-              eb.addEventListener('click', () => {
-                toggleReaction(msg.id, em);
-                strip.remove();
-              });
-              strip.appendChild(eb);
-            }
-            footer.appendChild(strip);
-          });
-          footer.appendChild(addReactBtn);
-
-          body.appendChild(footer);
-          item.append(av, body);
-          el.chatMessages.appendChild(item);
         }
 
-        el.chatMessages.scrollTop = scrollToBottom ? el.chatMessages.scrollHeight : prevScrollTop;
+        const footer = document.createElement('div');
+        footer.className = 'chat-msg-footer';
+
+        const reactions = msg.reactions || {};
+        for (const [emoji, users] of Object.entries(reactions)) {
+          if (!Array.isArray(users) || users.length === 0) continue;
+          const rBtn = document.createElement('button');
+          rBtn.type = 'button';
+          rBtn.className = 'react-btn' + (users.includes(state.profile.uid) ? ' mine' : '');
+          rBtn.textContent = `${emoji} ${users.length}`;
+          rBtn.addEventListener('click', () => toggleReaction(msg.id, emoji));
+          footer.appendChild(rBtn);
+        }
+
+        const replyBtn = document.createElement('button');
+        replyBtn.type = 'button';
+        replyBtn.className = 'msg-action-link';
+        replyBtn.textContent = 'Ответить';
+        replyBtn.addEventListener('click', () => setReplyTarget(msg));
+        footer.appendChild(replyBtn);
+
+        const addReactBtn = document.createElement('button');
+        addReactBtn.type = 'button';
+        addReactBtn.className = 'msg-action-link';
+        addReactBtn.textContent = '+ Реакция';
+        addReactBtn.addEventListener('click', () => {
+          const existing = footer.querySelector('.quick-react-strip');
+          if (existing) { existing.remove(); return; }
+          const strip = document.createElement('div');
+          strip.className = 'quick-react-strip';
+          for (const em of QUICK_REACTIONS) {
+            const eb = document.createElement('button');
+            eb.type = 'button';
+            eb.className = 'quick-react-emoji';
+            eb.textContent = em;
+            eb.addEventListener('click', () => { toggleReaction(msg.id, em); strip.remove(); });
+            strip.appendChild(eb);
+          }
+          footer.appendChild(strip);
+        });
+        footer.appendChild(addReactBtn);
+
+        body.appendChild(footer);
+        item.append(av, body);
+        return item;
+      }
+
+      function renderChatInto(containerEl, scrollToBottom) {
+        const prev = containerEl.scrollTop;
+        containerEl.textContent = '';
+
+        if (state.messages.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'chat-empty';
+          empty.textContent = 'Пишите сообщения, ставьте реакции или зажмите кнопку микрофона для быстрой рации.';
+          containerEl.appendChild(empty);
+          return;
+        }
+
+        for (const msg of state.messages) {
+          containerEl.appendChild(buildMessageDom(msg, containerEl));
+        }
+
+        containerEl.scrollTop = scrollToBottom ? containerEl.scrollHeight : prev;
+      }
+
+      function renderAllChatMessages(scrollToBottom = true) {
+        renderChatInto(el.chatMessages, scrollToBottom);
+        if (state.isFullscreen || state.fsDrawerOpen) {
+          renderChatInto(el.fsChatMessages, scrollToBottom);
+        }
       }
 
       /* -----------------------------------------------------------------------
-         14. УПРАВЛЕНИЕ ПЛЕЕРОМ (±10 СЕК, ПАУЗА, ПЕРЕМОТКА, КИНОРЕЖИМ)
+         14. УПРАВЛЕНИЕ ПЛЕЕРОМ (±10 СЕК, ПАУЗА, ПЕРЕМОТКА)
          ----------------------------------------------------------------------- */
       function requestControl(action, value) {
         if (!canControlPlayer()) {
-          showHud('Управление плеером сейчас только у Админа');
+          showHud('Управление сейчас только у Админа');
           return;
         }
         if (state.mode === 'broadcaster' && state.localObjectUrl) {
@@ -4071,7 +4900,7 @@
           el.video.currentTime = next;
           broadcastPlaybackState();
           updateTransportUI(true);
-          const label = delta > 0 ? `+${delta} сек` : `−${Math.abs(delta)} сек`;
+          const label = delta > 0 ? `+${delta}с` : `−${Math.abs(delta)}с`;
           showHud(`${prefix}Перемотка ${label}`);
           if (!remoteActorName) broadcastData({ type: 'notify', text: `${myName}: ${label}` });
         } else if (action === 'seekTo') {
@@ -4079,16 +4908,16 @@
           el.video.currentTime = target;
           broadcastPlaybackState();
           updateTransportUI(true);
-          const timeStr = formatTime(target);
-          showHud(`${prefix}Перемотка на ${timeStr}`);
-          if (!remoteActorName) broadcastData({ type: 'notify', text: `${myName}: ${timeStr}` });
+          const t = formatTime(target);
+          showHud(`${prefix}Перемотка на ${t}`);
+          if (!remoteActorName) broadcastData({ type: 'notify', text: `${myName}: ${t}` });
         }
       }
 
       async function unlockViewerAudio() {
         try {
           el.video.muted = false;
-          el.video.volume = state.lastVolume > 0 ? state.lastVolume : 1;
+          el.video.volume = state.userMovieVolume > 0 ? state.userMovieVolume : 1;
           el.volumeSlider.value = String(el.video.volume);
           await el.video.play();
           el.soundUnlockOverlay.classList.add('hidden');
@@ -4096,45 +4925,9 @@
           showHud('Звук включен');
           updateTransportUI(true);
         } catch (_) {
-          showHud('Нажмите еще раз для запуска');
+          showHud('Нажмите еще раз');
         }
       }
-
-      // Кинорежим во весь экран (на ПК использует Fullscreen API, на iPhone — наш полноэкранный режим с рабочими -10/+10 сек!)
-      function toggleTheaterFullscreen() {
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-        if (!isIOS && el.cinemaStage.requestFullscreen) {
-          const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-          if (fsEl) {
-            document.exitFullscreen().catch(() => {});
-          } else {
-            el.cinemaStage.requestFullscreen().catch(() => {
-              setCssTheaterFullscreen(!state.isTheaterFullscreen);
-            });
-          }
-          return;
-        }
-
-        // На iPhone держим наш плеер поверх всего экрана, чтобы не открывалась «Трансляция» без перемотки
-        setCssTheaterFullscreen(!state.isTheaterFullscreen);
-      }
-
-      function setCssTheaterFullscreen(enabled) {
-        state.isTheaterFullscreen = enabled;
-        el.cinemaStage.classList.toggle('theater-fullscreen', enabled);
-        document.body.style.overflow = enabled ? 'hidden' : '';
-        el.iconFsEnter.classList.toggle('hidden', enabled);
-        el.iconFsExit.classList.toggle('hidden', !enabled);
-      }
-
-      document.addEventListener('fullscreenchange', () => {
-        const active = Boolean(document.fullscreenElement);
-        el.cinemaStage.classList.toggle('theater-fullscreen', active);
-        el.iconFsEnter.classList.toggle('hidden', active);
-        el.iconFsExit.classList.toggle('hidden', !active);
-      });
 
       function flashTapSeek(side) {
         const target = side === 'left' ? el.tapSeekLeft : el.tapSeekRight;
@@ -4143,7 +4936,7 @@
       }
 
       /* -----------------------------------------------------------------------
-         15. МОДАЛЬНОЕ ОКНО КАСТОМИЗАЦИИ ПРОФИЛЯ (СЖАТИЕ АВАТАРКИ НА CANVAS)
+         15. МОДАЛКА ПРОФИЛЯ (АВАТАРКА + НИКНЕЙМ)
          ----------------------------------------------------------------------- */
       function renderAvatarSwatches() {
         el.avatarSwatches.textContent = '';
@@ -4152,7 +4945,7 @@
           b.type = 'button';
           b.className = 'swatch-btn' + (state.draftColor === color ? ' active' : '');
           b.style.background = color;
-          b.setAttribute('aria-label', 'Выбрать цвет аватара');
+          b.setAttribute('aria-label', 'Цвет фона');
           b.addEventListener('click', () => {
             state.draftColor = color;
             renderAvatarSwatches();
@@ -4183,7 +4976,6 @@
         el.profileModal.classList.add('hidden');
       }
 
-      // Сжимаем загруженную аватарку до 96x96 JPEG (~6-9 КБ) для мгновенной передачи по P2P
       function compressAvatarImage(file) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -4196,9 +4988,7 @@
               canvas.height = size;
               const ctx = canvas.getContext('2d');
               const minSide = Math.min(img.width, img.height);
-              const sx = (img.width - minSide) / 2;
-              const sy = (img.height - minSide) / 2;
-              ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+              ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
               resolve(canvas.toDataURL('image/jpeg', 0.78));
             };
             img.onerror = reject;
@@ -4210,13 +5000,10 @@
       }
 
       /* -----------------------------------------------------------------------
-         16. ПРИВЯЗКА ВСЕХ ОБРАБОТЧИКОВ СОБЫТИЙ
+         16. ПРИВЯЗКА СОБЫТИЙ
          ----------------------------------------------------------------------- */
       el.video.addEventListener('loadedmetadata', () => {
-        if (state.mode === 'broadcaster') {
-          updateTransportUI(true);
-          broadcastPlaybackState();
-        }
+        if (state.mode === 'broadcaster') { updateTransportUI(true); broadcastPlaybackState(); }
       });
 
       el.video.addEventListener('playing', () => {
@@ -4237,38 +5024,33 @@
       });
 
       el.video.addEventListener('seeked', () => {
-        if (state.mode === 'broadcaster') {
-          broadcastPlaybackState();
-          updateTransportUI(true);
-        }
+        if (state.mode === 'broadcaster') { broadcastPlaybackState(); updateTransportUI(true); }
       });
 
       el.video.addEventListener('error', () => {
         if (state.mode === 'broadcaster') {
-          showMediaWarning('Браузер не смог декодировать видео (возможно, HEVC/H.265). Рекомендуем MP4 (H.264 + AAC).');
+          showMediaWarning('Не удалось декодировать файл (возможно, HEVC/H.265). Рекомендуем MP4 (H.264 + AAC).');
         }
       });
 
-      // Двойной тап по левой/правой стороне видео на -10/+10 сек, одиночный клик — пауза/плей
+      // Клик по видео: двойной тап по краям = ±10с; одиночный тап в полном экране = показать/скрыть HUD, в обычном = пауза
       el.video.addEventListener('click', (e) => {
         if (!el.soundUnlockOverlay.classList.contains('hidden')) {
           unlockViewerAudio();
           return;
         }
-        if (state.mode === 'idle') return;
 
         const rect = el.video.getBoundingClientRect();
         const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
-        const side = relX < 0.35 ? 'left' : (relX > 0.65 ? 'right' : 'center');
+        const side = relX < 0.34 ? 'left' : (relX > 0.66 ? 'right' : 'center');
         const now = Date.now();
 
-        if (side !== 'center' && side === state.lastTapSide && now - state.lastTapTime < 320) {
+        if (state.mode !== 'idle' && side !== 'center' && side === state.lastTapSide && now - state.lastTapTime < 320) {
           clearTimeout(state.singleTapTimer);
           state.lastTapTime = 0;
           state.lastTapSide = '';
-          const delta = side === 'left' ? -10 : 10;
           flashTapSeek(side);
-          requestControl('seekDelta', delta);
+          requestControl('seekDelta', side === 'left' ? -10 : 10);
           return;
         }
 
@@ -4276,11 +5058,24 @@
         state.lastTapSide = side;
         clearTimeout(state.singleTapTimer);
         state.singleTapTimer = setTimeout(() => {
-          requestControl('toggle');
-        }, 220);
+          if (state.isFullscreen) {
+            toggleFsHud();
+          } else if (state.mode !== 'idle') {
+            requestControl('toggle');
+          }
+        }, 210);
       });
 
-      // Интерактивная полоса перемотки (Pointer Events — мышь + палец)
+      // Движение мыши на ПК в полном экране мягко проявляет HUD
+      el.cinemaStage.addEventListener('mousemove', () => {
+        if (state.isFullscreen) showFsHudTemporarily();
+      });
+
+      el.controlsDeck.addEventListener('pointerdown', () => {
+        if (state.isFullscreen) showFsHudTemporarily();
+      });
+
+      // Полоса перемотки
       function getSeekTimeFromPointer(clientX) {
         const rect = el.seekBar.getBoundingClientRect();
         const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
@@ -4311,6 +5106,7 @@
         if (!state.isDraggingSeek) return;
         state.isDraggingSeek = false;
         requestControl('seekTo', getSeekTimeFromPointer(e.clientX));
+        showFsHudTemporarily();
       });
 
       el.seekBar.addEventListener('pointercancel', () => {
@@ -4318,39 +5114,51 @@
         updateTransportUI(true);
       });
 
-      // Кнопки управления плеером (±10 сек)
-      el.btnPlayPause.addEventListener('click', () => requestControl('toggle'));
-      el.btnBack10.addEventListener('click', () => requestControl('seekDelta', -10));
-      el.btnFwd10.addEventListener('click', () => requestControl('seekDelta', 10));
+      // Основные кнопки плеера и полного экрана
+      el.btnPlayPause.addEventListener('click', () => { requestControl('toggle'); showFsHudTemporarily(); });
+      el.btnBack10.addEventListener('click', () => { requestControl('seekDelta', -10); showFsHudTemporarily(); });
+      el.btnFwd10.addEventListener('click', () => { requestControl('seekDelta', 10); showFsHudTemporarily(); });
       el.btnRefreshStream.addEventListener('click', requestStreamRefresh);
       el.unlockSoundBtn.addEventListener('click', unlockViewerAudio);
-      el.btnFullscreen.addEventListener('click', toggleTheaterFullscreen);
+      el.btnFullscreen.addEventListener('click', toggleFullscreen);
+      el.btnFsClose.addEventListener('click', () => {
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => setFullscreenState(false));
+        else setFullscreenState(false);
+      });
 
+      el.btnFsToggleChat.addEventListener('click', () => setFsDrawerOpen(!state.fsDrawerOpen));
+      el.btnCloseFsDrawer.addEventListener('click', () => setFsDrawerOpen(false));
+      el.btnFsVoiceMute.addEventListener('click', toggleVoiceMute);
+
+      // Привязываем все 4 кнопки рации (панель голоса, обычный чат, верхний HUD и шторка чата в полном экране)
+      [el.btnMainPtt, el.btnChatPtt, el.btnFsPtt, el.btnFsDrawerPtt].forEach(bindPttButton);
+
+      // Громкость видео
       el.volumeSlider.addEventListener('input', () => {
         const val = Number(el.volumeSlider.value);
-        el.video.volume = val;
+        state.userMovieVolume = val;
         el.video.muted = val === 0;
+        if (!state.isMovieDucked) el.video.volume = val;
         if (val > 0) state.lastVolume = val;
         updateTransportUI(true);
       });
 
       el.btnMute.addEventListener('click', () => {
-        if (el.video.muted || el.video.volume === 0) {
+        if (el.video.muted || state.userMovieVolume === 0) {
           el.video.muted = false;
-          el.video.volume = state.lastVolume > 0 ? state.lastVolume : 1;
-          el.volumeSlider.value = String(el.video.volume);
+          state.userMovieVolume = state.lastVolume > 0 ? state.lastVolume : 1;
+          el.video.volume = state.isMovieDucked ? Math.max(0.2, state.userMovieVolume * 0.3) : state.userMovieVolume;
+          el.volumeSlider.value = String(state.userMovieVolume);
         } else {
-          state.lastVolume = el.video.volume || 1;
+          state.lastVolume = state.userMovieVolume || 1;
+          state.userMovieVolume = 0;
           el.video.muted = true;
           el.volumeSlider.value = '0';
-          if (state.mode === 'broadcaster') {
-            showHud('У раздающего в Chrome выключение звука отключает звук и у друга');
-          }
+          if (state.mode === 'broadcaster') showHud('У раздающего в Chrome выключение звука отключает звук у друга');
         }
         updateTransportUI(true);
       });
 
-      // Выбор битрейта трансляции на лету
       el.bitrateSelect.addEventListener('change', () => {
         state.maxVideoBitrate = Number(el.bitrateSelect.value) || 2200000;
         for (const entry of state.peers.values()) {
@@ -4359,59 +5167,61 @@
         showHud('Качество потока обновлено');
       });
 
-      // Кнопки голосового чата
+      // Голос, Deafen и Автоприглушение
       el.btnJoinVoice.addEventListener('click', () => {
         if (state.inVoice) leaveVoiceChat(false);
         else joinVoiceChat();
       });
-
       el.btnVoiceMute.addEventListener('click', toggleVoiceMute);
+      el.btnVoiceDeafen.addEventListener('click', toggleVoiceDeafen);
+      el.btnToggleDucking.addEventListener('click', () => {
+        state.autoDucking = !state.autoDucking;
+        updateVoiceUI();
+        updateDuckingFromSpeech();
+        showHud(state.autoDucking ? 'Автоприглушение видео включено' : 'Автоприглушение видео выключено');
+      });
 
       el.voiceVolumeSlider.addEventListener('input', () => {
         state.voiceVolume = Number(el.voiceVolumeSlider.value);
-        for (const audio of state.remoteVoiceEls.values()) {
-          audio.volume = state.voiceVolume;
-        }
+        for (const audio of state.remoteVoiceEls.values()) audio.volume = state.voiceVolume;
+        if (state.activeClipAudio) state.activeClipAudio.volume = state.voiceVolume;
       });
-
       el.btnUnlockVoiceAudio.addEventListener('click', unlockAllRemoteVoiceAudios);
 
-      // Чат
+      // Чат (обычный и в полноэкранной шторке)
       el.chatForm.addEventListener('submit', (e) => {
         e.preventDefault();
         sendChatMessage(el.chatInput.value);
         el.chatInput.value = '';
       });
 
+      el.fsChatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendChatMessage(el.fsChatInput.value);
+        el.fsChatInput.value = '';
+      });
+
       el.btnCancelReply.addEventListener('click', clearReplyTarget);
+      el.btnFsCancelReply.addEventListener('click', clearReplyTarget);
 
-      // Вкладки ПК и мобильные
-      el.dTabChat.addEventListener('click', () => {
-        state.activeDesktopTab = 'chat';
-        applyTabVisibility();
-      });
-      el.dTabMembers.addEventListener('click', () => {
-        state.activeDesktopTab = 'members';
-        applyTabVisibility();
-      });
-
+      // Вкладки
+      el.dTabChat.addEventListener('click', () => { state.activeDesktopTab = 'chat'; applyTabVisibility(); });
+      el.dTabMembers.addEventListener('click', () => { state.activeDesktopTab = 'members'; applyTabVisibility(); });
       [el.mTabChat, el.mTabPeople, el.mTabRoom].forEach((btn) => {
         btn.addEventListener('click', () => {
           state.activeMobileTab = btn.dataset.mobileTab;
           applyTabVisibility();
         });
       });
-
       window.addEventListener('resize', applyTabVisibility);
 
       // Комната
       el.btnCreateRoom.addEventListener('click', () => createRoom(0));
       el.headerActionBtn.addEventListener('click', async () => {
-        if (!state.roomCode) {
-          createRoom(0);
-        } else {
+        if (!state.roomCode) createRoom(0);
+        else {
           const ok = await copyText(buildInviteUrl(state.roomCode));
-          showHud(ok ? 'Ссылка-приглашение скопирована' : `Код: ${state.roomCode}`);
+          showHud(ok ? 'Ссылка скопирована' : `Код: ${state.roomCode}`);
         }
       });
 
@@ -4436,16 +5246,14 @@
       });
 
       el.btnLeaveRoom.addEventListener('click', () => leaveRoom(false));
-      el.btnRetryJoin.addEventListener('click', () => {
-        if (state.roomCode) joinRoom(state.roomCode);
-      });
+      el.btnRetryJoin.addEventListener('click', () => { if (state.roomCode) joinRoom(state.roomCode); });
 
       el.btnToggleGuestControl.addEventListener('click', () => {
         if (!isSelfAdmin()) return;
         state.allowGuestControl = !state.allowGuestControl;
         broadcastData({ type: 'admin-policy', allowGuestControl: state.allowGuestControl });
-        updateStatusUI(getOpenPeerCount() > 0 ? 'connected' : 'waiting', getOpenPeerCount() > 0 ? 'На связи' : 'Комната открыта');
-        showHud(state.allowGuestControl ? 'Управление открыто для всех' : 'Управление только у Админа');
+        updateStatusUI(getOpenPeerCount() > 0 ? 'connected' : 'waiting', getOpenPeerCount() > 0 ? 'На связи' : 'Открыта');
+        showHud(state.allowGuestControl ? 'Управление для всех' : 'Управление только у Админа');
       });
 
       // Файл и Drag & Drop
@@ -4457,28 +5265,20 @@
       });
 
       ['dragenter', 'dragover'].forEach((evt) => {
-        el.fileDropzone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          el.fileDropzone.classList.add('dragover');
-        });
+        el.fileDropzone.addEventListener(evt, (e) => { e.preventDefault(); el.fileDropzone.classList.add('dragover'); });
       });
       ['dragleave', 'drop'].forEach((evt) => {
-        el.fileDropzone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          el.fileDropzone.classList.remove('dragover');
-        });
+        el.fileDropzone.addEventListener(evt, (e) => { e.preventDefault(); el.fileDropzone.classList.remove('dragover'); });
       });
       el.fileDropzone.addEventListener('drop', (e) => {
         const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
         if (file) handleFileSelected(file);
       });
 
-      // Профиль (модалка)
+      // Профиль
       el.btnOpenProfile.addEventListener('click', openProfileModal);
       el.btnCloseProfile.addEventListener('click', closeProfileModal);
-      el.profileModal.addEventListener('click', (e) => {
-        if (e.target === el.profileModal) closeProfileModal();
-      });
+      el.profileModal.addEventListener('click', (e) => { if (e.target === el.profileModal) closeProfileModal(); });
       el.nicknameInput.addEventListener('input', updateModalAvatarPreview);
 
       el.avatarFileInput.addEventListener('change', async () => {
@@ -4488,7 +5288,7 @@
           state.draftAvatar = await compressAvatarImage(file);
           updateModalAvatarPreview();
         } catch (_) {
-          showHud('Не удалось прочитать изображение');
+          showHud('Не удалось прочитать фото');
         }
         el.avatarFileInput.value = '';
       });
@@ -4500,16 +5300,8 @@
 
       el.btnSaveProfile.addEventListener('click', () => {
         const cleanName = el.nicknameInput.value.trim().slice(0, 24);
-        if (!cleanName) {
-          el.nicknameInput.focus();
-          return;
-        }
-        state.profile = {
-          uid: state.profile.uid,
-          name: cleanName,
-          color: state.draftColor,
-          avatar: state.draftAvatar
-        };
+        if (!cleanName) { el.nicknameInput.focus(); return; }
+        state.profile = { uid: state.profile.uid, name: cleanName, color: state.draftColor, avatar: state.draftAvatar };
         saveProfile(state.profile);
         renderHeaderProfile();
         broadcastData({ type: 'profile', profile: state.profile });
@@ -4518,24 +5310,24 @@
         showHud('Профиль сохранен');
       });
 
-      // Автовосстановление после возврата из фона на iPhone (без обновления страницы!)
+      // Автовосстановление после возврата из фона на iPhone
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState !== 'visible') return;
         if (state.peer && !state.peer.destroyed && state.peer.disconnected) {
           try { state.peer.reconnect(); } catch (_) {}
         }
-        if (state.mode === 'viewer' && el.video.srcObject) {
-          el.video.play().catch(() => {});
-        }
+        if (state.mode === 'viewer' && el.video.srcObject) el.video.play().catch(() => {});
         unlockAllRemoteVoiceAudios();
       });
 
-      // Горячие клавиши ПК
+      // Горячие клавиши на ПК
       document.addEventListener('keydown', (e) => {
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
         if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'button') return;
-        if (e.key === 'Escape' && state.isTheaterFullscreen) {
-          setCssTheaterFullscreen(false);
+
+        if (e.key === 'Escape' && state.isFullscreen) {
+          if (state.fsDrawerOpen) setFsDrawerOpen(false);
+          else setFullscreenState(false);
           return;
         }
         if (state.mode === 'idle') return;
@@ -4551,7 +5343,12 @@
           requestControl('seekDelta', 10);
         } else if (e.key === 'f' || e.key === 'F') {
           e.preventDefault();
-          toggleTheaterFullscreen();
+          toggleFullscreen();
+        } else if (e.key === 'c' || e.key === 'C') {
+          if (state.isFullscreen) {
+            e.preventDefault();
+            setFsDrawerOpen(!state.fsDrawerOpen);
+          }
         } else if (e.key === 'm' || e.key === 'M') {
           e.preventDefault();
           el.btnMute.click();
@@ -4569,39 +5366,16 @@
         setTimeout(() => { el.btnCopyFfmpeg.textContent = 'Копировать'; }, 1500);
       });
 
-      // Скачивание чистого однофайлового index.html для GitHub Pages
-      el.btnDownloadHtml.addEventListener('click', async () => {
-        try {
-          const resp = await fetch(window.location.pathname || 'index.html', { cache: 'no-store' });
-          let html = await resp.text();
-          html = html.replace(/<script[^>]*\/@vite\/client[^>]*><\/script>\s*/gi, '');
-          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'index.html';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          showHud('Файл index.html скачан');
-        } catch (_) {
-          showHud('Сохраните страницу через Ctrl+S (Cmd+S)');
-        }
-      });
-
       window.addEventListener('beforeunload', () => {
-        if (state.peer) {
-          try { state.peer.destroy(); } catch (_) {}
-        }
+        if (state.peer) { try { state.peer.destroy(); } catch (_) {} }
       });
 
       /* -----------------------------------------------------------------------
-         17. СТАРТ ПРИЛОЖЕНИЯ И АВТОПОДКЛЮЧЕНИЕ ПО ?room=XXXX
+         17. ИНИЦИАЛИЗАЦИЯ
          ----------------------------------------------------------------------- */
       function init() {
         renderHeaderProfile();
-        updateStatusUI('', 'Не в комнате');
+        updateStatusUI('', 'Офлайн');
         updateVoiceUI();
         rebuildRosterAndRender(false);
         updateTransportUI(true);

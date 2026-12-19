@@ -24,21 +24,33 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- PeerJS с CDN (с автопереключением на резервные CDN, если unpkg недоступен) -->
+  <!-- PeerJS с CDN (быстрое автопереключение на резервные CDN при тормозах или блокировке) -->
   <script>
-    window.__loadPeerFallback = function (idx) {
+    (function () {
       var urls = [
+        'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
         'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
         'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'
       ];
-      if (idx >= urls.length || typeof window.Peer === 'function') return;
-      var s = document.createElement('script');
-      s.src = urls[idx];
-      s.onerror = function () { window.__loadPeerFallback(idx + 1); };
-      document.head.appendChild(s);
-    };
+      var loadedIdx = 0;
+      window.__loadPeerCdn = function (idx) {
+        if (idx >= urls.length || typeof window.Peer === 'function') return;
+        loadedIdx = idx;
+        var s = document.createElement('script');
+        s.src = urls[idx];
+        s.async = true;
+        s.onerror = function () { window.__loadPeerCdn(idx + 1); };
+        document.head.appendChild(s);
+        // Если CDN завис на мобильном интернете (не упал, а висит) — через 2.6с параллельно грузим следующий
+        setTimeout(function () {
+          if (typeof window.Peer !== 'function' && loadedIdx === idx && idx + 1 < urls.length) {
+            window.__loadPeerCdn(idx + 1);
+          }
+        }, 2600);
+      };
+      window.__loadPeerCdn(0);
+    })();
   </script>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" onerror="window.__loadPeerFallback(0)"></script>
 
   <style>
     /* =========================================================================
@@ -1798,6 +1810,92 @@
       color: #FECACA;
     }
 
+    .connect-status-card {
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .connect-status-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .connect-spinner {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid rgba(96, 165, 250, 0.25);
+      border-top-color: var(--accent);
+      animation: ow-spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes ow-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .connect-stage-text {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .turn-settings {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      overflow: hidden;
+    }
+
+    .turn-settings summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    .turn-settings summary::-webkit-details-marker { display: none; }
+
+    .turn-settings[open] summary {
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .turn-settings-body {
+      padding: 10px 11px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .turn-field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .turn-input {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+
     /* Справка и подвал */
     .guide-section {
       background: var(--bg-surface);
@@ -2290,9 +2388,10 @@
             <button type="button" class="btn btn-accent" id="overlayPickBtn">
               Выбрать видеофайл
             </button>
-            <div class="actions-row hidden" id="overlayConnectActions" style="justify-content: center; flex-wrap: wrap; width: auto; max-width: 360px; margin-top: 4px;">
+            <div class="actions-row hidden" id="overlayConnectActions" style="justify-content: center; flex-wrap: wrap; width: auto; max-width: 380px; margin-top: 4px;">
               <button type="button" class="btn btn-accent" id="overlayRetryBtn" style="flex: 0 0 auto;">Повторить</button>
-              <button type="button" class="btn btn-soft" id="overlayRelayBtn" style="flex: 0 0 auto;">Через релей (NAT)</button>
+              <button type="button" class="btn btn-soft hidden" id="overlayRelayBtn" style="flex: 0 0 auto;">Через TURN-релей</button>
+              <button type="button" class="btn btn-ghost" id="overlayLeaveBtn" style="flex: 0 0 auto;">Отмена</button>
             </div>
           </div>
 
@@ -2503,6 +2602,21 @@
               </form>
             </div>
 
+            <div id="roomConnectingView" class="hidden" style="display: flex; flex-direction: column; gap: 10px;">
+              <div class="connect-status-card">
+                <div class="connect-status-head">
+                  <span class="connect-spinner" id="connectSpinner" aria-hidden="true"></span>
+                  <span id="connectTitleText">Подключение к комнате…</span>
+                </div>
+                <div class="connect-stage-text" id="connectStageText">
+                  Шаг 1/3 · Связь с сервером комнат…
+                </div>
+              </div>
+              <div class="actions-row">
+                <button type="button" class="btn btn-ghost btn-sm" id="btnCancelConnecting">Отменить вход</button>
+              </div>
+            </div>
+
             <div id="roomActiveView" class="hidden" style="display: flex; flex-direction: column; gap: 11px;">
               <div class="room-code-row">
                 <div>
@@ -2530,9 +2644,31 @@
             <div class="notice-box err hidden" id="roomErrorBox"></div>
             <div class="actions-row hidden" id="roomRetryRow" style="flex-wrap: wrap;">
               <button type="button" class="btn" id="btnRetryJoin">Повторить</button>
-              <button type="button" class="btn btn-soft" id="btnRetryRelay">Через релей</button>
+              <button type="button" class="btn btn-soft hidden" id="btnRetryRelay">Через TURN</button>
               <button type="button" class="btn btn-danger" id="btnCancelJoin" style="flex: 0 0 auto;">Выйти</button>
             </div>
+
+            <!-- Дополнительный TURN-сервер (нужен только если оба оператора за строгим Symmetric NAT / 4G) -->
+            <details class="turn-settings" id="turnSettingsBox">
+              <summary>
+                <span>Настройки сети (TURN для строгого 4G/NAT)</span>
+                <span class="panel-meta" id="turnStatusBadge">Авто (STUN)</span>
+              </summary>
+              <div class="turn-settings-body">
+                <p class="panel-desc" style="font-size: 12px;">
+                  Обычно работает само через STUN. Если мобильный 4G/провайдер режет P2P между городами — укажите бесплатный TURN (например, metered.ca или expressturn.com). При копировании ссылки настройки передадутся другу автоматически.
+                </p>
+                <input type="text" id="turnUrlInput" class="text-input mono turn-input" placeholder="turn:global.relay.metered.ca:443" autocomplete="off" spellcheck="false" />
+                <div class="turn-field-grid">
+                  <input type="text" id="turnUserInput" class="text-input turn-input" placeholder="Логин (username)" autocomplete="off" spellcheck="false" />
+                  <input type="password" id="turnPassInput" class="text-input turn-input" placeholder="Пароль (credential)" autocomplete="off" spellcheck="false" />
+                </div>
+                <div class="actions-row">
+                  <button type="button" class="btn btn-soft btn-sm" id="btnSaveTurn">Сохранить TURN</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnClearTurn" style="flex: 0 0 auto;">Сбросить</button>
+                </div>
+              </div>
+            </details>
           </section>
 
           <!-- Локальный видеофайл (управление доступно только Админу комнаты) -->
@@ -2828,6 +2964,7 @@
          ----------------------------------------------------------------------- */
       const PEER_PREFIX = 'onewave-p2p-v2-';
       const PROFILE_STORAGE_KEY = 'onewave_profile_v1';
+      const TURN_STORAGE_KEY = 'onewave_turn_v1';
       const QUICK_REACTIONS = ['❤️', '😂', '🔥', '😮', '👍', '😢'];
       const AVATAR_COLORS = ['#3B82F6', '#0EA5E9', '#10B981', '#8B5CF6', '#EC4899', '#64748B'];
 
@@ -2837,79 +2974,128 @@
         'М': 'M', 'О': 'O', 'Р': 'P', 'Т': 'T', 'Х': 'X', 'У': 'Y'
       };
 
-      // Генерация временных HMAC-SHA1 ключей для публичного TURN-релея OpenRelay (порты 80/443 UDP+TCP+TLS)
-      async function generateStaticOpenRelayCreds() {
+      // Проверенные живые STUN-серверы из разных регионов и портов (80, 443, 3478, 19302) — включая РФ-дружественный sipnet.ru и Cloudflare
+      const VERIFIED_STUN_SERVERS = [
+        { urls: 'stun:stun.cloudflare.com:3478' },
+        { urls: 'stun:stun.sipnet.ru:3478' },
+        { urls: 'stun:stun.relay.metered.ca:80' },
+        { urls: 'stun:stun.nextcloud.com:443' },
+        { urls: 'stun:free.expressturn.com:3478' },
+        { urls: 'stun:stun.voip.blackberry.com:3478' },
+        { urls: 'stun:stun.schlund.de:3478' },
+        { urls: 'stun:global.stun.twilio.com:3478' },
+        { urls: 'stun:stun.l.google.com:19302' }
+      ];
+
+      function normalizeTurnConfig(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const urlStr = String(raw.url || '').trim();
+        if (!urlStr) return null;
+        const username = String(raw.username || '').trim();
+        const credential = String(raw.credential || '').trim();
+        return { url: urlStr, username, credential };
+      }
+
+      function loadTurnConfig() {
         try {
-          if (!window.crypto || !window.crypto.subtle) return null;
-          const secret = 'openrelayprojectsecret';
-          const expiry = Math.floor(Date.now() / 1000) + 86400;
-          const username = `${expiry}:onewave`;
-          const enc = new TextEncoder();
-          const key = await window.crypto.subtle.importKey(
-            'raw',
-            enc.encode(secret),
-            { name: 'HMAC', hash: 'SHA-1' },
-            false,
-            ['sign']
-          );
-          const sig = await window.crypto.subtle.sign('HMAC', key, enc.encode(username));
-          const bytes = new Uint8Array(sig);
-          let bin = '';
-          for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-          return { username, credential: btoa(bin) };
+          const raw = localStorage.getItem(TURN_STORAGE_KEY);
+          if (!raw) return null;
+          return normalizeTurnConfig(JSON.parse(raw));
         } catch (_) {
           return null;
         }
       }
 
-      async function buildPeerConfig(forceRelay = false) {
+      function saveTurnConfig(cfg) {
+        const clean = normalizeTurnConfig(cfg);
+        state.customTurn = clean;
+        try {
+          if (clean) localStorage.setItem(TURN_STORAGE_KEY, JSON.stringify(clean));
+          else localStorage.removeItem(TURN_STORAGE_KEY);
+        } catch (_) {}
+        syncTurnSettingsUI();
+      }
+
+      function hasCustomTurn() {
+        return Boolean(state.customTurn && state.customTurn.url);
+      }
+
+      function encodeTurnHash(cfg) {
+        if (!cfg || !cfg.url) return '';
+        try {
+          const json = JSON.stringify({ u: cfg.url, n: cfg.username || '', p: cfg.credential || '' });
+          const bytes = new TextEncoder().encode(json);
+          let bin = '';
+          for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function parseTurnFromString(str) {
+        try {
+          const text = String(str || '');
+          const match = text.match(/(?:^|[#&])turn=([A-Za-z0-9_-]+)/);
+          if (!match || !match[1]) return null;
+          let b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const obj = JSON.parse(new TextDecoder().decode(bytes));
+          if (obj && typeof obj.u === 'string' && obj.u.trim()) {
+            return normalizeTurnConfig({ url: obj.u, username: obj.n || '', credential: obj.p || '' });
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function parseTurnFromLocationHash() {
+        return parseTurnFromString(window.location.hash || '');
+      }
+
+      function expandTurnUrls(rawUrl) {
+        const parts = String(rawUrl || '')
+          .split(/[\s,;]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const out = [];
+        for (const p of parts) {
+          const full = /^turns?:/i.test(p) ? p : `turn:${p}`;
+          if (!out.includes(full)) out.push(full);
+          if (!/\?transport=/i.test(full)) {
+            const tcpVariant = `${full}?transport=tcp`;
+            if (!out.includes(tcpVariant)) out.push(tcpVariant);
+          }
+        }
+        return out;
+      }
+
+      function buildPeerConfig(forceRelay = false) {
+        const useRelayOnly = Boolean(forceRelay && hasCustomTurn());
         const iceServers = [];
 
-        if (!forceRelay) {
-          iceServers.push(
-            {
-              urls: [
-                'stun:stun.l.google.com:19302',
-                'stun:stun1.l.google.com:19302',
-                'stun:stun.nextcloud.com:443',
-                'stun:stun.stunprotocol.org:3478',
-                'stun:openrelay.metered.ca:80'
-              ]
-            }
-          );
+        if (!useRelayOnly) {
+          for (const s of VERIFIED_STUN_SERVERS) iceServers.push(s);
         }
 
-        // TURN/TURNS релеи на портах 80 и 443 (UDP + TCP + TLS) — пробивают мобильный CGNAT и Symmetric NAT между городами
-        iceServers.push({
-          urls: [
-            'turn:openrelay.metered.ca:80',
-            'turn:openrelay.metered.ca:443',
-            'turn:openrelay.metered.ca:443?transport=tcp',
-            'turns:openrelay.metered.ca:443?transport=tcp'
-          ],
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        });
-
-        const staticCreds = await generateStaticOpenRelayCreds();
-        if (staticCreds) {
-          iceServers.push({
-            urls: [
-              'turn:staticauth.openrelay.metered.ca:443',
-              'turn:staticauth.openrelay.metered.ca:443?transport=tcp',
-              'turns:staticauth.openrelay.metered.ca:443?transport=tcp'
-            ],
-            username: staticCreds.username,
-            credential: staticCreds.credential
-          });
+        if (hasCustomTurn()) {
+          const urls = expandTurnUrls(state.customTurn.url);
+          if (urls.length > 0) {
+            const turnEntry = { urls };
+            if (state.customTurn.username) turnEntry.username = state.customTurn.username;
+            if (state.customTurn.credential) turnEntry.credential = state.customTurn.credential;
+            iceServers.push(turnEntry);
+          }
         }
 
         return {
           debug: 1,
           pingInterval: 5000,
           config: {
-            iceCandidatePoolSize: 10,
-            iceTransportPolicy: forceRelay ? 'relay' : 'all',
+            iceCandidatePoolSize: 4,
+            iceTransportPolicy: useRelayOnly ? 'relay' : 'all',
             iceServers
           }
         };
@@ -2966,11 +3152,18 @@
         isRoomHost: false,
         guestConnected: false,
         forceRelay: false,
+        customTurn: loadTurnConfig(),
+        connectionPhase: 'idle', // 'idle' | 'signaling' | 'searching' | 'ice' | 'handshake' | 'connected' | 'error'
+        connectionDetail: '',
+        guestRetryCount: 0,
+        hostDisconnectCount: 0,
+        iceStats: { host: 0, srflx: 0, relay: 0 },
         lastRoomError: '',
         joinGeneration: 0,
         signalingWatchdogTimer: null,
         connectWatchdogTimer: null,
         mediaRequestTimer: null,
+        mediaRequestAttempts: 0,
         adminPeerId: null,
         allowGuestControl: true,
         mode: 'idle', // 'idle' | 'broadcaster' | 'viewer'
@@ -3098,6 +3291,7 @@
         overlayConnectActions: document.getElementById('overlayConnectActions'),
         overlayRetryBtn: document.getElementById('overlayRetryBtn'),
         overlayRelayBtn: document.getElementById('overlayRelayBtn'),
+        overlayLeaveBtn: document.getElementById('overlayLeaveBtn'),
         soundUnlockOverlay: document.getElementById('soundUnlockOverlay'),
         unlockSoundBtn: document.getElementById('unlockSoundBtn'),
 
@@ -3163,6 +3357,11 @@
 
         roomRoleMeta: document.getElementById('roomRoleMeta'),
         roomIdleView: document.getElementById('roomIdleView'),
+        roomConnectingView: document.getElementById('roomConnectingView'),
+        connectSpinner: document.getElementById('connectSpinner'),
+        connectTitleText: document.getElementById('connectTitleText'),
+        connectStageText: document.getElementById('connectStageText'),
+        btnCancelConnecting: document.getElementById('btnCancelConnecting'),
         roomActiveView: document.getElementById('roomActiveView'),
         btnCreateRoom: document.getElementById('btnCreateRoom'),
         joinForm: document.getElementById('joinForm'),
@@ -3179,6 +3378,13 @@
         btnRetryJoin: document.getElementById('btnRetryJoin'),
         btnRetryRelay: document.getElementById('btnRetryRelay'),
         btnCancelJoin: document.getElementById('btnCancelJoin'),
+        turnSettingsBox: document.getElementById('turnSettingsBox'),
+        turnStatusBadge: document.getElementById('turnStatusBadge'),
+        turnUrlInput: document.getElementById('turnUrlInput'),
+        turnUserInput: document.getElementById('turnUserInput'),
+        turnPassInput: document.getElementById('turnPassInput'),
+        btnSaveTurn: document.getElementById('btnSaveTurn'),
+        btnClearTurn: document.getElementById('btnClearTurn'),
 
         streamModeMeta: document.getElementById('streamModeMeta'),
         fileAdminControls: document.getElementById('fileAdminControls'),
@@ -3238,7 +3444,7 @@
       function parseRoomCode(raw) {
         const cleaned = (raw || '').trim();
         if (!cleaned) return '';
-        const match = cleaned.match(/[?&]room=([^&#\s]+)/i);
+        const match = cleaned.match(/[?&#]room=([^&#\s]+)/i);
         if (match && match[1]) {
           try {
             return normalizeCodeChars(decodeURIComponent(match[1]));
@@ -3299,20 +3505,41 @@
           const url = new URL(window.location.href);
           if (code) url.searchParams.set('room', code);
           else url.searchParams.delete('room');
+          if (!code) url.hash = '';
           window.history.replaceState({}, '', url.toString());
         } catch (_) {}
       }
 
       function buildInviteUrl(code) {
+        const turnHash = hasCustomTurn() ? `#turn=${encodeTurnHash(state.customTurn)}` : '';
         try {
           const url = new URL(window.location.href);
           url.search = '';
           url.hash = '';
           url.searchParams.set('room', code);
-          return url.toString();
+          return url.toString() + turnHash;
         } catch (_) {
-          return `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(code)}`;
+          return `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(code)}${turnHash}`;
         }
+      }
+
+      function syncTurnSettingsUI() {
+        const active = hasCustomTurn();
+        if (el.turnStatusBadge) {
+          el.turnStatusBadge.textContent = active ? 'TURN активен' : 'Авто (STUN)';
+          el.turnStatusBadge.style.color = active ? 'var(--status-ok)' : '';
+        }
+        if (el.turnUrlInput && state.customTurn) {
+          el.turnUrlInput.value = state.customTurn.url || '';
+          el.turnUserInput.value = state.customTurn.username || '';
+          el.turnPassInput.value = state.customTurn.credential || '';
+        } else if (el.turnUrlInput && !state.customTurn) {
+          el.turnUrlInput.value = '';
+          el.turnUserInput.value = '';
+          el.turnPassInput.value = '';
+        }
+        if (el.btnRetryRelay) el.btnRetryRelay.classList.toggle('hidden', !active);
+        if (el.overlayRelayBtn) el.overlayRelayBtn.classList.toggle('hidden', !active);
       }
 
       async function copyText(text) {
@@ -3763,53 +3990,77 @@
         }
       }
 
+      function setConnectionStage(phase, detailText) {
+        state.connectionPhase = phase;
+        if (typeof detailText === 'string') state.connectionDetail = detailText;
+        if (el.connectStageText && state.connectionDetail) {
+          el.connectStageText.textContent = state.connectionDetail;
+        }
+        if (el.connectSpinner) {
+          const spinning = phase === 'signaling' || phase === 'searching' || phase === 'ice' || phase === 'handshake';
+          el.connectSpinner.classList.toggle('hidden', !spinning);
+        }
+        if (el.connectTitleText && state.roomCode) {
+          el.connectTitleText.textContent = phase === 'error'
+            ? `Не удалось войти в комнату ${state.roomCode}`
+            : `Подключаемся к комнате ${state.roomCode}…`;
+        }
+      }
+
       function updateStatusUI(kind, label) {
         el.statusDot.className = 'status-dot' + (kind ? ` ${kind}` : '');
         el.statusText.textContent = label;
 
         const peerCount = getOpenPeerCount();
         const totalInRoom = Math.max(peerCount + 1, state.roster.length || 1);
+        const guestConnecting = Boolean(state.roomCode && !state.isRoomHost && !state.guestConnected);
 
         if (state.roomCode) {
           el.headerRoomCode.textContent = state.roomCode;
           el.headerRoomCode.classList.remove('hidden');
           el.headerSep1.classList.remove('hidden');
           el.headerSep2.classList.remove('hidden');
-          if (totalInRoom > 1) {
+
+          if (guestConnecting) {
+            el.headerPeersText.textContent = state.lastRoomError ? 'Нет связи' : 'Подключение…';
+          } else if (totalInRoom > 1) {
             el.headerPeersText.textContent = `В комнате: ${totalInRoom}`;
           } else if (state.isRoomHost) {
             el.headerPeersText.textContent = 'Ждем друга';
-          } else if (state.lastRoomError) {
-            el.headerPeersText.textContent = 'Нет связи';
           } else {
-            el.headerPeersText.textContent = state.forceRelay ? 'Релей 443…' : 'Подключение…';
+            el.headerPeersText.textContent = 'На связи';
           }
+
           el.headerPeersText.classList.remove('hidden');
           el.headerActionBtn.textContent = 'Ссылка';
+          el.headerActionBtn.classList.toggle('hidden', guestConnecting);
           el.headerLeaveBtn.classList.remove('hidden');
 
           el.roomIdleView.classList.add('hidden');
-          el.roomActiveView.classList.remove('hidden');
-          el.activeRoomCode.textContent = state.roomCode;
-          el.roomRoleMeta.textContent = isSelfAdmin() ? 'Вы Админ' : (state.guestConnected ? 'Участник' : 'Подключение');
-          el.adminControlRow.classList.toggle('hidden', !isSelfAdmin());
-          el.btnToggleGuestControl.textContent = state.allowGuestControl ? 'Для всех' : 'Только админ';
+          el.roomConnectingView.classList.toggle('hidden', !guestConnecting);
+          el.roomActiveView.classList.toggle('hidden', guestConnecting);
 
-          if (peerCount > 0) {
-            el.roomConnectionInfo.textContent =
-              state.mode === 'broadcaster'
-                ? 'Идет прямая трансляция. Чат, рация и голос доступны.'
-                : state.mode === 'viewer'
-                ? (state.allowGuestControl ? 'Смотрим поток от друга. Перемотка ±10с и пауза активны.' : 'Смотрим поток от друга. Управление у Админа.')
-                : 'Друзья в комнате! Выберите файл на ПК или общайтесь.';
-          } else if (state.isRoomHost) {
-            el.roomConnectionInfo.textContent = 'Комната открыта (STUN + TURN-443 активны). Отправьте ссылку другу — он подключится сам.';
-          } else if (state.lastRoomError) {
-            el.roomConnectionInfo.textContent = 'Нет связи с Админом комнаты. Нажмите «Повторить» или «Через релей».';
+          if (guestConnecting) {
+            el.roomRoleMeta.textContent = state.lastRoomError ? 'Нет связи' : 'Подключение';
+            setConnectionStage(state.lastRoomError ? 'error' : (state.connectionPhase || 'signaling'), state.connectionDetail);
           } else {
-            el.roomConnectionInfo.textContent = state.forceRelay
-              ? 'Подключаемся через TURN-релей (порт 443) для обхода мобильного NAT…'
-              : 'Устанавливаем P2P-связь с Админом комнаты…';
+            el.activeRoomCode.textContent = state.roomCode;
+            el.roomRoleMeta.textContent = isSelfAdmin() ? 'Вы Админ' : 'Участник';
+            el.adminControlRow.classList.toggle('hidden', !isSelfAdmin());
+            el.btnToggleGuestControl.textContent = state.allowGuestControl ? 'Для всех' : 'Только админ';
+
+            if (peerCount > 0) {
+              el.roomConnectionInfo.textContent =
+                state.mode === 'broadcaster'
+                  ? 'Идет прямая трансляция. Чат, рация и голос доступны.'
+                  : state.mode === 'viewer'
+                  ? (state.allowGuestControl ? 'Смотрим поток от друга. Перемотка ±10с и пауза активны.' : 'Смотрим поток от друга. Управление у Админа.')
+                  : 'Друзья в комнате! Выберите файл на ПК или общайтесь.';
+            } else if (state.isRoomHost) {
+              el.roomConnectionInfo.textContent = hasCustomTurn()
+                ? 'Комната открыта (STUN + ваш TURN-релей). Отправьте ссылку другу — настройки сети передадутся автоматически.'
+                : 'Комната открыта. Отправьте ссылку другу — он подключится автоматически (не закрывайте эту вкладку).';
+            }
           }
         } else {
           el.headerRoomCode.classList.add('hidden');
@@ -3817,9 +4068,11 @@
           el.headerSep2.classList.add('hidden');
           el.headerPeersText.classList.add('hidden');
           el.headerActionBtn.textContent = 'Создать';
+          el.headerActionBtn.classList.remove('hidden');
           el.headerLeaveBtn.classList.add('hidden');
 
           el.roomIdleView.classList.remove('hidden');
+          el.roomConnectingView.classList.add('hidden');
           el.roomActiveView.classList.add('hidden');
           el.roomRoleMeta.textContent = 'Не подключено';
         }
@@ -3904,13 +4157,12 @@
             el.emptyOverlayTitle.textContent = 'Не удалось подключиться';
             el.emptyOverlayDesc.textContent = state.lastRoomError;
             el.overlayConnectActions.classList.remove('hidden');
+            el.overlayRelayBtn.classList.toggle('hidden', !hasCustomTurn());
           } else if (!state.guestConnected) {
-            el.emptyOverlayTitle.textContent = state.forceRelay
-              ? 'Подключаемся через релей…'
+            el.emptyOverlayTitle.textContent = state.forceRelay && hasCustomTurn()
+              ? 'Подключаемся через TURN-релей…'
               : `Подключаемся к комнате ${state.roomCode || ''}…`;
-            el.emptyOverlayDesc.textContent = state.forceRelay
-              ? 'Обходим строгий NAT мобильного оператора через TURN-релей (порт 443)…'
-              : 'Устанавливаем P2P-связь с Админом. Если сеть закрыта NAT, автоматически включится TURN-релей.';
+            el.emptyOverlayDesc.textContent = state.connectionDetail || 'Устанавливаем прямое P2P-соединение с Админом комнаты…';
             el.overlayConnectActions.classList.add('hidden');
           } else {
             el.emptyOverlayTitle.textContent = 'Вы в комнате с Админом';
@@ -3983,7 +4235,7 @@
       }
 
       /* -----------------------------------------------------------------------
-         9. PEERJS КОМНАТА, TURN-РЕЛЕИ И DATACHANNEL
+         9. PEERJS КОМНАТА, STUN/TURN И НАДЕЖНОЕ РУКОПОЖАТИЕ (МЕЖДУ ГОРОДАМИ)
          ----------------------------------------------------------------------- */
       function clearConnectionWatchdogs() {
         clearTimeout(state.signalingWatchdogTimer);
@@ -3994,16 +4246,46 @@
         state.mediaRequestTimer = null;
       }
 
-      async function waitForPeerJs(timeoutMs = 5500) {
+      async function waitForPeerJs(timeoutMs = 10000) {
         if (typeof window.Peer === 'function') return true;
         const start = Date.now();
         while (Date.now() - start < timeoutMs) {
           await new Promise((r) => setTimeout(r, 120));
           if (typeof window.Peer === 'function') return true;
         }
-        showRoomError('Не удалось загрузить модуль связи PeerJS с CDN. Проверьте интернет или обновите страницу.', true);
+        setConnectionStage('error', 'Не удалось загрузить модуль связи PeerJS. Проверьте интернет или VPN.');
+        showRoomError('Не удалось загрузить модуль связи PeerJS с CDN. Проверьте интернет (Wi-Fi / 4G) и обновите страницу.', true);
         updateStatusUI('error', 'Нет сети');
         return false;
+      }
+
+      function diagnoseIceFailure(code) {
+        const s = state.iceStats || { host: 0, srflx: 0, relay: 0 };
+        if (hasCustomTurn() && state.forceRelay) {
+          return `Не удалось подключиться к комнате ${code} даже через указанный TURN-сервер. Проверьте адрес/логин/пароль TURN и убедитесь, что Админ не закрыл вкладку.`;
+        }
+        if (s.srflx === 0 && s.relay === 0) {
+          return `Сеть или VPN блокирует STUN/UDP-соединение до комнаты ${code}. Переключите Wi-Fi ↔ 4G (или выключите/включите VPN) и нажмите «Повторить».`;
+        }
+        return `Не удалось пробить строгий NAT между городами до комнаты ${code} (часто бывает на мобильном 4G). Попробуйте Wi-Fi, VPN или укажите бесплатный TURN-сервер в «Настройки сети» ниже.`;
+      }
+
+      function scheduleStreamRequestRetry() {
+        clearTimeout(state.mediaRequestTimer);
+        if (!state.guestConnected || !state.remoteState.hasVideo || el.video.srcObject) {
+          state.mediaRequestAttempts = 0;
+          return;
+        }
+        if (state.mediaRequestAttempts >= 3) return;
+        const delay = state.mediaRequestAttempts === 0 ? 2400 : 3800;
+        state.mediaRequestTimer = setTimeout(() => {
+          state.mediaRequestTimer = null;
+          if (state.guestConnected && state.remoteState.hasVideo && !el.video.srcObject) {
+            state.mediaRequestAttempts++;
+            broadcastData({ type: 'request-stream' });
+            scheduleStreamRequestRetry();
+          }
+        }, delay);
       }
 
       function leaveRoom(silent = false) {
@@ -4050,6 +4332,12 @@
         state.isRoomHost = false;
         state.guestConnected = false;
         state.forceRelay = false;
+        state.connectionPhase = 'idle';
+        state.connectionDetail = '';
+        state.guestRetryCount = 0;
+        state.hostDisconnectCount = 0;
+        state.mediaRequestAttempts = 0;
+        state.iceStats = { host: 0, srflx: 0, relay: 0 };
         state.lastRoomError = '';
         state.adminPeerId = null;
         state.allowGuestControl = true;
@@ -4067,43 +4355,34 @@
         if (!silent) showHud('Вы вышли из комнаты');
       }
 
-      async function createRoom(attempt = 0) {
-        if (!(await waitForPeerJs())) return;
-        leaveRoom(true);
-        const gen = ++state.joinGeneration;
-        showRoomError('');
-
-        const code = generateRoomCode(6);
-        state.roomCode = code;
-        state.isRoomHost = true;
-        state.guestConnected = false;
-        state.forceRelay = false;
-        updateStatusUI('waiting', 'Создаем…');
-
-        const peerConfig = await buildPeerConfig(false);
-        if (gen !== state.joinGeneration) return;
-
-        const peer = new window.Peer(PEER_PREFIX + code, peerConfig);
-        state.peer = peer;
-
+      function attachHostPeerLifecycle(peer, code, gen, attempt, isRecovery = false) {
         clearTimeout(state.signalingWatchdogTimer);
         state.signalingWatchdogTimer = setTimeout(() => {
           if (gen !== state.joinGeneration || state.myPeerId) return;
           showRoomError('Сервер сигналинга PeerJS долго не отвечает. Проверьте интернет или VPN и попробуйте создать комнату еще раз.', false);
           updateStatusUI('error', 'Нет связи');
-        }, 10000);
+        }, 12000);
 
         peer.on('open', (id) => {
           if (gen !== state.joinGeneration) return;
           clearTimeout(state.signalingWatchdogTimer);
+          state.hostDisconnectCount = 0;
+          const firstOpen = !state.myPeerId;
           state.myPeerId = id;
           state.adminPeerId = id;
+          state.connectionPhase = 'connected';
+          showRoomError('');
           updateBrowserUrl(code);
-          updateStatusUI('waiting', 'Открыта');
-          addSystemChatMessage(`Комната ${code} создана. Вы — Админ.`);
+          const connectedCount = getOpenPeerCount();
+          updateStatusUI(connectedCount > 0 ? 'connected' : 'waiting', connectedCount > 0 ? 'На связи' : 'Открыта');
+          if (firstOpen && !isRecovery) {
+            addSystemChatMessage(`Комната ${code} создана. Вы — Админ.`);
+            showHud(`Комната ${code} создана`);
+          } else if (isRecovery) {
+            showHud(`Комната ${code} восстановлена`);
+          }
           rebuildRosterAndRender(false);
           startBackgroundTimers();
-          showHud(`Комната ${code} создана`);
         });
 
         peer.on('connection', (conn) => {
@@ -4117,33 +4396,94 @@
 
         peer.on('error', (err) => {
           if (gen !== state.joinGeneration) return;
-          if (err && err.type === 'unavailable-id' && attempt < 4) {
-            createRoom(attempt + 1);
-            return;
+          if (err && err.type === 'unavailable-id') {
+            if (!isRecovery && attempt < 4) {
+              createRoom(attempt + 1);
+              return;
+            }
+            if (isRecovery && attempt < 3) {
+              setTimeout(() => {
+                if (gen === state.joinGeneration && state.isRoomHost && state.roomCode === code) {
+                  reopenHostPeerSameCode(code, gen, attempt + 1);
+                }
+              }, 2200);
+              return;
+            }
           }
           handlePeerError(err, gen);
         });
 
         peer.on('disconnected', () => {
           if (gen !== state.joinGeneration) return;
-          if (state.peer && !state.peer.destroyed) {
-            updateStatusUI('waiting', 'Связь…');
+          if (state.peer === peer && !peer.destroyed) {
+            if (getOpenPeerCount() === 0) updateStatusUI('waiting', 'Переподкл…');
             setTimeout(() => {
-              if (gen === state.joinGeneration && state.peer && !state.peer.destroyed && state.peer.disconnected) {
-                try { state.peer.reconnect(); } catch (_) {}
+              if (gen === state.joinGeneration && state.peer === peer && !peer.destroyed && peer.disconnected) {
+                try { peer.reconnect(); } catch (_) {}
               }
-            }, 1000);
+            }, 1200);
+          }
+        });
+
+        peer.on('close', () => {
+          if (gen !== state.joinGeneration) return;
+          if (state.isRoomHost && state.roomCode === code && state.peer === peer) {
+            // Если PeerJS-сервер закрыл сокет Админа (например, после сворачивания вкладки), переоткрываем ту же комнату
+            setTimeout(() => {
+              if (gen === state.joinGeneration && state.isRoomHost && state.roomCode === code) {
+                reopenHostPeerSameCode(code, gen, 0);
+              }
+            }, 1600);
           }
         });
       }
 
-      async function joinRoom(rawCode, forceRelay = false, isAutoRetry = false) {
+      function reopenHostPeerSameCode(code, gen, attempt = 0) {
+        if (gen !== state.joinGeneration || !state.isRoomHost || state.roomCode !== code) return;
+        if (state.peer) {
+          try { state.peer.destroy(); } catch (_) {}
+          state.peer = null;
+        }
+        const peerConfig = buildPeerConfig(false);
+        const peer = new window.Peer(PEER_PREFIX + code, peerConfig);
+        state.peer = peer;
+        attachHostPeerLifecycle(peer, code, gen, attempt, true);
+      }
+
+      async function createRoom(attempt = 0) {
+        if (!(await waitForPeerJs())) return;
+        leaveRoom(true);
+        const gen = ++state.joinGeneration;
+        showRoomError('');
+
+        const code = generateRoomCode(6);
+        state.roomCode = code;
+        state.isRoomHost = true;
+        state.guestConnected = false;
+        state.forceRelay = false;
+        state.connectionPhase = 'signaling';
+        state.connectionDetail = 'Регистрируем комнату на сервере…';
+        updateStatusUI('waiting', 'Создаем…');
+
+        const peerConfig = buildPeerConfig(false);
+        if (gen !== state.joinGeneration) return;
+
+        const peer = new window.Peer(PEER_PREFIX + code, peerConfig);
+        state.peer = peer;
+        attachHostPeerLifecycle(peer, code, gen, attempt, false);
+      }
+
+      async function joinRoom(rawCode, forceRelay = false, retryCount = 0) {
+        const pastedTurn = parseTurnFromString(rawCode);
+        if (pastedTurn) saveTurnConfig(pastedTurn);
+
         const code = parseRoomCode(rawCode);
         if (!code || code.length < 4) {
           showRoomError('Введите корректный код комнаты или вставьте ссылку.');
           return;
         }
 
+        const useRelayOnly = Boolean(forceRelay && hasCustomTurn());
         leaveRoom(true);
         const gen = ++state.joinGeneration;
         if (state.mode === 'broadcaster') {
@@ -4155,33 +4495,37 @@
         state.roomCode = code;
         state.isRoomHost = false;
         state.guestConnected = false;
-        state.forceRelay = Boolean(forceRelay);
+        state.forceRelay = useRelayOnly;
+        state.guestRetryCount = retryCount;
+        state.iceStats = { host: 0, srflx: 0, relay: 0 };
         el.roomCodeInput.value = code;
         updateBrowserUrl(code);
-        updateStatusUI('waiting', forceRelay ? 'Релей 443…' : 'Вход…');
+
+        setConnectionStage(
+          'signaling',
+          useRelayOnly
+            ? 'Шаг 1/3 · Подключение к серверу комнат (режим TURN-релея)…'
+            : (retryCount > 0 ? 'Повторная попытка · Связь с сервером комнат…' : 'Шаг 1/3 · Связь с сервером комнат…')
+        );
+        updateStatusUI('waiting', useRelayOnly ? 'TURN…' : 'Вход…');
         updateTransportUI(true);
 
         if (!(await waitForPeerJs())) return;
         if (gen !== state.joinGeneration) return;
 
-        if (isAutoRetry && forceRelay) {
-          showHud('Пробуем через TURN-релей (порт 443)…');
-        }
-
-        const peerConfig = await buildPeerConfig(Boolean(forceRelay));
-        if (gen !== state.joinGeneration) return;
-
+        const peerConfig = buildPeerConfig(useRelayOnly);
         const peer = new window.Peer(undefined, peerConfig);
         state.peer = peer;
 
-        // Сторож сигналинга: если 0.peerjs.com не отвечает за 9 секунд — честно сообщаем
+        // Сторож сигналинга: если 0.peerjs.com не отвечает за 11 секунд — честно сообщаем
         clearTimeout(state.signalingWatchdogTimer);
         state.signalingWatchdogTimer = setTimeout(() => {
           if (gen !== state.joinGeneration || state.myPeerId) return;
           try { peer.destroy(); } catch (_) {}
-          showRoomError('Сервер подключения PeerJS не отвечает. Проверьте интернет (или переключите Wi-Fi / 4G / VPN) и нажмите «Повторить».', true);
+          setConnectionStage('error', 'Сервер комнат не ответил вовремя.');
+          showRoomError('Сервер подключения PeerJS не отвечает. Проверьте интернет (Wi-Fi / 4G / VPN) и нажмите «Повторить».', true);
           updateStatusUI('error', 'Нет связи');
-        }, 9500);
+        }, 11000);
 
         peer.on('open', (id) => {
           if (gen !== state.joinGeneration) return;
@@ -4190,26 +4534,35 @@
           const hostPeerId = PEER_PREFIX + code;
           state.adminPeerId = hostPeerId;
 
+          setConnectionStage('searching', `Шаг 2/3 · Ищем комнату ${code} и договариваемся о P2P…`);
+          updateTransportUI(true);
+
           const conn = peer.connect(hostPeerId, { reliable: true, serialization: 'json' });
           setupDataConnection(conn, gen);
-          rebuildRosterAndRender(false);
           startBackgroundTimers();
 
-          // Сторож установки WebRTC-соединения: если прямой канал заблокирован NAT — автопереключение на TURN-релей 443
+          // Сторож установки WebRTC-соединения и рукопожатия hello-ack
           clearTimeout(state.connectWatchdogTimer);
-          const timeoutMs = forceRelay ? 12000 : 8500;
+          const timeoutMs = useRelayOnly ? 14000 : 10500;
           state.connectWatchdogTimer = setTimeout(() => {
             if (gen !== state.joinGeneration || state.guestConnected) return;
-            if (!forceRelay) {
-              joinRoom(code, true, true);
-            } else {
-              try { conn.close(); } catch (_) {}
-              showRoomError(
-                `Не удалось пробить NAT до комнаты ${code}. Убедитесь, что Админ не закрыл вкладку с комнатой, и нажмите «Повторить» или «Через релей».`,
-                true
-              );
-              updateStatusUI('error', 'Таймаут');
+            try { conn.close(); } catch (_) {}
+
+            if (!useRelayOnly && hasCustomTurn()) {
+              showHud('Прямое P2P не прошло — пробуем через TURN-релей…');
+              joinRoom(code, true, retryCount + 1);
+              return;
             }
+            if (retryCount < 1) {
+              showHud('Повторяем подключение к комнате…');
+              joinRoom(code, useRelayOnly, retryCount + 1);
+              return;
+            }
+
+            const reason = diagnoseIceFailure(code);
+            setConnectionStage('error', reason);
+            showRoomError(reason, true);
+            updateStatusUI('error', 'Таймаут');
           }, timeoutMs);
         });
 
@@ -4228,13 +4581,13 @@
 
         peer.on('disconnected', () => {
           if (gen !== state.joinGeneration) return;
-          if (state.peer && !state.peer.destroyed) {
-            updateStatusUI('waiting', 'Связь…');
+          if (state.peer === peer && !peer.destroyed) {
+            if (state.guestConnected) updateStatusUI('waiting', 'Связь…');
             setTimeout(() => {
-              if (gen === state.joinGeneration && state.peer && !state.peer.destroyed && state.peer.disconnected) {
-                try { state.peer.reconnect(); } catch (_) {}
+              if (gen === state.joinGeneration && state.peer === peer && !peer.destroyed && peer.disconnected) {
+                try { peer.reconnect(); } catch (_) {}
               }
-            }, 1000);
+            }, 1200);
           }
         });
       }
@@ -4245,18 +4598,77 @@
         clearTimeout(state.connectWatchdogTimer);
 
         const type = err && err.type ? err.type : 'unknown';
-        let msg = 'Сбой P2P-соединения. Нажмите «Повторить» или «Через релей».';
+
+        // Для гостя при разовом сбое peer-unavailable делаем 1 тихую повторную попытку через 1.5с (вдруг Админ только переподключался)
+        if (!state.isRoomHost && !state.guestConnected && type === 'peer-unavailable' && state.guestRetryCount < 1 && state.roomCode) {
+          const retryCode = state.roomCode;
+          setConnectionStage('searching', `Комната ${retryCode} не ответила с первого раза — проверяем еще раз…`);
+          updateTransportUI(true);
+          setTimeout(() => {
+            if (gen === state.joinGeneration && !state.guestConnected) {
+              joinRoom(retryCode, state.forceRelay, state.guestRetryCount + 1);
+            }
+          }, 1500);
+          return;
+        }
+
+        let msg = 'Сбой P2P-соединения. Нажмите «Повторить».';
         if (type === 'peer-unavailable') {
-          msg = `Комната ${state.roomCode || ''} не найдена или Админ уже закрыл страницу. Попросите новую ссылку.`;
+          msg = `Комната ${state.roomCode || ''} не найдена или Админ закрыл вкладку. Попросите Админа создать комнату и прислать новую ссылку.`;
         } else if (type === 'network' || type === 'server-error' || type === 'socket-error') {
-          msg = 'Потеряна связь с сервером подключения PeerJS. Проверьте интернет и нажмите «Повторить».';
+          msg = 'Потеряна связь с сервером комнат PeerJS. Проверьте интернет (Wi-Fi / 4G / VPN) и нажмите «Повторить».';
         } else if (type === 'browser-incompatible') {
           msg = 'Ваш браузер не поддерживает WebRTC.';
         } else if (type === 'webrtc') {
-          msg = 'Сеть заблокировала прямое WebRTC-подключение. Нажмите «Через релей».';
+          msg = diagnoseIceFailure(state.roomCode || '');
         }
+        setConnectionStage('error', msg);
         showRoomError(msg, Boolean(state.roomCode && !state.isRoomHost));
         updateStatusUI('error', 'Ошибка');
+      }
+
+      function completeGuestHandshake(remoteId, hostProfile, rosterList, adminPeerId, allowGuestControl, hasMedia) {
+        if (state.isRoomHost) return;
+        const wasConnected = state.guestConnected;
+        clearTimeout(state.connectWatchdogTimer);
+        clearTimeout(state.signalingWatchdogTimer);
+        state.guestConnected = true;
+        state.connectionPhase = 'connected';
+        state.connectionDetail = 'Связь с Админом установлена!';
+
+        if (adminPeerId) state.adminPeerId = adminPeerId;
+        if (typeof allowGuestControl === 'boolean') state.allowGuestControl = allowGuestControl;
+
+        const entry = state.peers.get(remoteId);
+        if (entry && hostProfile) {
+          entry.profile = sanitizeProfile(hostProfile, remoteId);
+          entry.greeted = true;
+        }
+        if (Array.isArray(rosterList) && rosterList.length > 0) {
+          state.roster = rosterList;
+        }
+
+        showRoomError('');
+        updateStatusUI('connected', 'На связи');
+        rebuildRosterAndRender(false);
+        updateTransportUI(true);
+
+        if (!wasConnected) {
+          const hostName = entry && entry.profile ? entry.profile.name : 'Админ';
+          addSystemChatMessage(`Вы подключились к комнате ${state.roomCode} (${hostName}).`);
+          showHud(`Подключено к ${hostName}`);
+
+          // На мобильном переключаемся на чат только ПОСЛЕ реального подтвержденного подключения!
+          if (window.innerWidth <= 1060 && state.activeMobileTab === 'room') {
+            state.activeMobileTab = 'chat';
+            applyTabVisibility();
+          }
+        }
+
+        if (hasMedia && !el.video.srcObject) {
+          state.mediaRequestAttempts = 0;
+          scheduleStreamRequestRetry();
+        }
       }
 
       function setupDataConnection(conn, gen) {
@@ -4265,69 +4677,108 @@
           dataConn: null,
           movieCall: null,
           voiceCall: null,
+          lastMovieCallTs: 0,
+          lastVoiceCallTs: 0,
           profile: { uid: remoteId, name: 'Друг', color: AVATAR_COLORS[1], avatar: '' },
           inVoice: false,
           voiceMuted: false,
-          speaking: false
+          speaking: false,
+          greeted: false
         };
         entry.dataConn = conn;
         state.peers.set(remoteId, entry);
 
-        // Отслеживаем ICE-сбой на этапе рукопожатия: если прямой NAT провалился — сразу переключаемся на TURN-релей 443
+        // Отслеживаем ICE-кандидаты и статус WebRTC для честной диагностики NAT
         let iceFailTriggered = false;
-        const onIceState = (iceState) => {
-          if (typeof gen === 'number' && gen !== state.joinGeneration) return;
-          if (!state.isRoomHost && !state.guestConnected && iceState === 'failed' && !iceFailTriggered) {
-            iceFailTriggered = true;
-            clearTimeout(state.connectWatchdogTimer);
-            if (!state.forceRelay && state.roomCode) {
-              joinRoom(state.roomCode, true, true);
-            } else {
-              showRoomError(
-                'Мобильная сеть или роутер блокирует WebRTC-соединение. Нажмите «Через релей» или попробуйте переключить Wi-Fi / 4G.',
-                true
-              );
-              updateStatusUI('error', 'Нет связи');
+        const bindPcListeners = () => {
+          const pc = conn.peerConnection;
+          if (!pc || pc.__owBound) return;
+          pc.__owBound = true;
+
+          pc.addEventListener('icecandidate', (evt) => {
+            if (!evt || !evt.candidate || !evt.candidate.candidate) return;
+            const cand = evt.candidate.candidate;
+            if (cand.includes(' typ relay')) state.iceStats.relay++;
+            else if (cand.includes(' typ srflx')) state.iceStats.srflx++;
+            else if (cand.includes(' typ host')) state.iceStats.host++;
+          });
+
+          pc.addEventListener('iceconnectionstatechange', () => {
+            if (typeof gen === 'number' && gen !== state.joinGeneration) return;
+            const st = pc.iceConnectionState;
+            if (!state.isRoomHost && !state.guestConnected) {
+              if (st === 'checking') {
+                setConnectionStage('ice', 'Шаг 3/3 · Пробиваем NAT и устанавливаем прямой P2P-канал…');
+                updateTransportUI(true);
+              } else if (st === 'failed' && !iceFailTriggered) {
+                iceFailTriggered = true;
+                clearTimeout(state.connectWatchdogTimer);
+                if (!state.forceRelay && hasCustomTurn() && state.roomCode) {
+                  showHud('Прямое P2P закрыто NAT — пробуем через TURN…');
+                  joinRoom(state.roomCode, true, state.guestRetryCount + 1);
+                } else {
+                  const reason = diagnoseIceFailure(state.roomCode || '');
+                  setConnectionStage('error', reason);
+                  showRoomError(reason, true);
+                  updateStatusUI('error', 'Нет связи');
+                }
+              }
             }
-          }
+          });
         };
 
+        bindPcListeners();
+        setTimeout(bindPcListeners, 180);
+
         if (typeof conn.on === 'function') {
-          conn.on('iceStateChanged', onIceState);
-        }
-        if (conn.peerConnection) {
-          conn.peerConnection.addEventListener('iceconnectionstatechange', () => {
-            if (conn.peerConnection) onIceState(conn.peerConnection.iceConnectionState);
+          conn.on('iceStateChanged', (iceState) => {
+            if (typeof gen === 'number' && gen !== state.joinGeneration) return;
+            if (!state.isRoomHost && !state.guestConnected && iceState === 'checking') {
+              setConnectionStage('ice', 'Шаг 3/3 · Пробиваем NAT и устанавливаем прямой P2P-канал…');
+              updateTransportUI(true);
+            }
+            if (!state.isRoomHost && !state.guestConnected && iceState === 'failed' && !iceFailTriggered) {
+              iceFailTriggered = true;
+              clearTimeout(state.connectWatchdogTimer);
+              if (!state.forceRelay && hasCustomTurn() && state.roomCode) {
+                joinRoom(state.roomCode, true, state.guestRetryCount + 1);
+              } else {
+                const reason = diagnoseIceFailure(state.roomCode || '');
+                setConnectionStage('error', reason);
+                showRoomError(reason, true);
+                updateStatusUI('error', 'Нет связи');
+              }
+            }
           });
         }
 
         conn.on('open', () => {
           if (typeof gen === 'number' && gen !== state.joinGeneration) return;
-          clearTimeout(state.connectWatchdogTimer);
           clearTimeout(state.signalingWatchdogTimer);
-          if (!state.isRoomHost) state.guestConnected = true;
 
-          showRoomError('');
-          updateStatusUI('connected', 'На связи');
+          if (!state.isRoomHost) {
+            // Канал открылся, ждем подтверждение hello-ack от Админа комнаты
+            setConnectionStage('handshake', 'Шаг 3/3 · Канал открыт, подтверждаем вход у Админа…');
+            updateTransportUI(true);
+          } else {
+            showRoomError('');
+            updateStatusUI('connected', 'На связи');
+          }
 
           sendToConn(conn, {
             type: 'hello',
+            roomCode: state.roomCode,
+            isHost: state.isRoomHost,
             profile: state.profile,
             inVoice: state.inVoice,
             voiceMuted: state.voiceMuted,
             hasMedia: state.mode === 'broadcaster' && Boolean(state.localObjectUrl)
           });
 
-          if (state.mode === 'broadcaster' && state.localObjectUrl) {
-            broadcastPlaybackState();
-            callPeerWithCurrentVideo(remoteId);
+          if (state.isRoomHost) {
+            rebuildRosterAndRender(true);
+            updateTransportUI(true);
           }
-          if (state.localVoiceStream && (state.inVoice || state.voiceMode === 'ptt')) {
-            callPeerWithVoice(remoteId);
-          }
-
-          rebuildRosterAndRender(true);
-          updateTransportUI(true);
         });
 
         conn.on('data', (payload) => {
@@ -4354,7 +4805,9 @@
             if (state.isRoomHost) {
               updateStatusUI('waiting', 'Открыта');
             } else if (wasConnected) {
-              showRoomError('Связь с Админом комнаты прервалась. Нажмите «Повторить» или «Через релей».', true);
+              const msg = 'Связь с Админом комнаты прервалась. Нажмите «Повторить».';
+              setConnectionStage('error', msg);
+              showRoomError(msg, true);
               updateStatusUI('error', 'Отключено');
             }
           } else {
@@ -4371,11 +4824,13 @@
           if (getOpenPeerCount() === 0) {
             if (!state.isRoomHost) {
               state.guestConnected = false;
-              if (!state.forceRelay && state.roomCode) {
-                joinRoom(state.roomCode, true, true);
+              if (!state.forceRelay && hasCustomTurn() && state.roomCode) {
+                joinRoom(state.roomCode, true, state.guestRetryCount + 1);
                 return;
               }
-              showRoomError('Разрыв соединения с комнатой. Нажмите «Повторить» или «Через релей».', true);
+              const msg = diagnoseIceFailure(state.roomCode || '');
+              setConnectionStage('error', msg);
+              showRoomError(msg, true);
             }
             updateStatusUI('error', 'Разрыв');
           }
@@ -4436,24 +4891,75 @@
               entry.profile = sanitizeProfile(msg.profile, remoteId);
               entry.inVoice = Boolean(msg.inVoice);
               entry.voiceMuted = Boolean(msg.voiceMuted);
-              if (wasNew) {
+              if (wasNew && state.isRoomHost) {
                 addSystemChatMessage(`${entry.profile.name} вошел в комнату`);
                 showHud(`${entry.profile.name} подключился`);
               }
             }
-            if (state.mode === 'broadcaster' && state.localObjectUrl) {
-              broadcastPlaybackState();
-              callPeerWithCurrentVideo(remoteId);
-            } else if (!state.isRoomHost && msg.hasMedia && !el.video.srcObject) {
-              clearTimeout(state.mediaRequestTimer);
-              state.mediaRequestTimer = setTimeout(() => {
-                if (state.guestConnected && !el.video.srcObject) {
-                  broadcastData({ type: 'request-stream' });
-                }
-              }, 3200);
+
+            if (state.isRoomHost) {
+              rebuildRosterAndRender(true);
+              const recentMessages = state.messages.filter((m) => m.kind === 'text').slice(-30);
+              if (entry) {
+                sendToConn(entry.dataConn, {
+                  type: 'hello-ack',
+                  roomCode: state.roomCode,
+                  hostProfile: state.profile,
+                  adminPeerId: state.adminPeerId,
+                  allowGuestControl: state.allowGuestControl,
+                  hasMedia: state.mode === 'broadcaster' && Boolean(state.localObjectUrl),
+                  roster: state.roster,
+                  recentMessages
+                });
+              }
+
+              // Отправляем видео/голос с короткой паузой, чтобы DataChannel и ICE полностью стабилизировались (без двойных вызовов)
+              if (state.mode === 'broadcaster' && state.localObjectUrl) {
+                broadcastPlaybackState();
+                setTimeout(() => callPeerWithCurrentVideo(remoteId, false), 260);
+              }
+              if (state.localVoiceStream && (state.inVoice || state.voiceMode === 'ptt')) {
+                setTimeout(() => callPeerWithVoice(remoteId, false), 320);
+              }
+            } else {
+              // Гость получил hello от Админа — подтверждаем вход в комнату
+              completeGuestHandshake(
+                remoteId,
+                msg.profile,
+                state.roster,
+                state.adminPeerId || remoteId,
+                state.allowGuestControl,
+                Boolean(msg.hasMedia)
+              );
+              if (state.inVoice && state.localVoiceStream) {
+                setTimeout(() => callPeerWithVoice(remoteId, false), 320);
+              }
             }
-            if (state.inVoice && state.localVoiceStream) callPeerWithVoice(remoteId);
-            rebuildRosterAndRender(true);
+            break;
+
+          case 'hello-ack':
+            if (!state.isRoomHost) {
+              completeGuestHandshake(
+                remoteId,
+                msg.hostProfile,
+                msg.roster,
+                msg.adminPeerId || remoteId,
+                msg.allowGuestControl,
+                Boolean(msg.hasMedia)
+              );
+              if (Array.isArray(msg.recentMessages) && msg.recentMessages.length > 0) {
+                for (const m of msg.recentMessages) {
+                  if (m && m.id && !state.messages.some((x) => x.id === m.id)) {
+                    state.messages.push(m);
+                  }
+                }
+                if (state.messages.length > 150) state.messages = state.messages.slice(-150);
+                renderAllChatMessages(true);
+              }
+              if (state.inVoice && state.localVoiceStream) {
+                setTimeout(() => callPeerWithVoice(remoteId, false), 320);
+              }
+            }
             break;
 
           case 'profile':
@@ -4468,9 +4974,13 @@
               state.roster = msg.roster;
               if (msg.adminPeerId) state.adminPeerId = msg.adminPeerId;
               if (typeof msg.allowGuestControl === 'boolean') state.allowGuestControl = msg.allowGuestControl;
-              updateStatusUI('connected', 'На связи');
-              rebuildRosterAndRender(false);
-              updateTransportUI(true);
+              if (!state.guestConnected) {
+                completeGuestHandshake(remoteId, entry ? entry.profile : null, msg.roster, msg.adminPeerId, msg.allowGuestControl, false);
+              } else {
+                updateStatusUI('connected', 'На связи');
+                rebuildRosterAndRender(false);
+                updateTransportUI(true);
+              }
             }
             break;
 
@@ -4515,7 +5025,7 @@
 
           case 'request-stream':
             if (state.mode === 'broadcaster' && state.localObjectUrl) {
-              callPeerWithCurrentVideo(remoteId);
+              callPeerWithCurrentVideo(remoteId, true);
               broadcastPlaybackState();
             }
             break;
@@ -4535,12 +5045,7 @@
                 broadcasterId: state.viewerBroadcasterPeerId
               };
               if (msg.hasVideo && !el.video.srcObject && !state.mediaRequestTimer) {
-                state.mediaRequestTimer = setTimeout(() => {
-                  state.mediaRequestTimer = null;
-                  if (state.guestConnected && state.remoteState.hasVideo && !el.video.srcObject) {
-                    broadcastData({ type: 'request-stream' });
-                  }
-                }, 3200);
+                scheduleStreamRequestRetry();
               }
               updateTransportUI();
             }
@@ -4620,10 +5125,23 @@
 
         state.heartbeatTimer = setInterval(() => {
           if (getOpenPeerCount() > 0) broadcastData({ type: 'ping', t: Date.now() });
-          if (state.peer && !state.peer.destroyed && state.peer.disconnected) {
-            try { state.peer.reconnect(); } catch (_) {}
+
+          // Активный контроль сигналинга Админа: чтобы комната не «засыпала» пока друг открывает ссылку
+          if (state.peer && !state.peer.destroyed) {
+            if (state.peer.disconnected) {
+              state.hostDisconnectCount++;
+              try { state.peer.reconnect(); } catch (_) {}
+              if (state.isRoomHost && state.roomCode && getOpenPeerCount() === 0 && state.hostDisconnectCount >= 2) {
+                state.hostDisconnectCount = 0;
+                reopenHostPeerSameCode(state.roomCode, state.joinGeneration, 0);
+              }
+            } else {
+              state.hostDisconnectCount = 0;
+            }
+          } else if (state.isRoomHost && state.roomCode && getOpenPeerCount() === 0) {
+            reopenHostPeerSameCode(state.roomCode, state.joinGeneration, 0);
           }
-        }, 6000);
+        }, 5000);
       }
 
       function broadcastPlaybackState() {
@@ -4757,15 +5275,22 @@
           }
         }, 1200);
 
-        for (const remoteId of state.peers.keys()) callPeerWithCurrentVideo(remoteId);
+        for (const remoteId of state.peers.keys()) callPeerWithCurrentVideo(remoteId, true);
         broadcastPlaybackState();
         updateTransportUI(true);
       }
 
-      function callPeerWithCurrentVideo(remoteId) {
+      function callPeerWithCurrentVideo(remoteId, force = false) {
         if (!state.peer || state.mode !== 'broadcaster' || !state.localObjectUrl) return;
         const entry = state.peers.get(remoteId);
         if (!entry || !entry.dataConn || !entry.dataConn.open) return;
+
+        // Защита от двойного параллельного вызова (ломает WebRTC offer/answer на мобильных между городами)
+        const now = Date.now();
+        if (!force && entry.movieCall && (now - (entry.lastMovieCallTs || 0) < 2800)) {
+          const pcState = entry.movieCall.peerConnection ? entry.movieCall.peerConnection.iceConnectionState : '';
+          if (pcState !== 'failed' && pcState !== 'closed') return;
+        }
 
         if (!state.localStream || state.localStream.getVideoTracks().length === 0) {
           const fresh = captureVideoStream(el.video);
@@ -4777,9 +5302,23 @@
           try { entry.movieCall.close(); } catch (_) {}
         }
 
+        entry.lastMovieCallTs = now;
         const call = state.peer.call(remoteId, state.localStream, { metadata: { kind: 'movie' } });
         entry.movieCall = call;
         applyBitrateToCall(call, state.maxVideoBitrate);
+
+        if (call.peerConnection) {
+          call.peerConnection.addEventListener('iceconnectionstatechange', () => {
+            if (entry.movieCall !== call || !call.peerConnection) return;
+            if (call.peerConnection.iceConnectionState === 'failed') {
+              setTimeout(() => {
+                if (entry.movieCall === call && state.mode === 'broadcaster' && state.localObjectUrl && entry.dataConn && entry.dataConn.open) {
+                  callPeerWithCurrentVideo(remoteId, true);
+                }
+              }, 2000);
+            }
+          });
+        }
 
         call.on('close', () => { if (entry.movieCall === call) entry.movieCall = null; });
         call.on('error', () => { if (entry.movieCall === call) entry.movieCall = null; });
@@ -4825,6 +5364,7 @@
         call.on('stream', (remoteStream) => {
           clearTimeout(state.mediaRequestTimer);
           state.mediaRequestTimer = null;
+          state.mediaRequestAttempts = 0;
           if (state.mode === 'broadcaster') stopLocalBroadcast();
           state.mode = 'viewer';
           el.video.removeAttribute('src');
@@ -5060,12 +5600,19 @@
         showHud(state.voiceDeafened ? 'Звук собеседников выключен' : 'Звук собеседников включен');
       }
 
-      function callPeerWithVoice(remoteId) {
+      function callPeerWithVoice(remoteId, force = false) {
         if (!state.peer || !state.inVoice || !state.localVoiceStream) return;
         const entry = state.peers.get(remoteId);
         if (!entry || !entry.dataConn || !entry.dataConn.open) return;
+
+        const now = Date.now();
+        if (!force && entry.voiceCall && (now - (entry.lastVoiceCallTs || 0) < 2800)) {
+          const pcState = entry.voiceCall.peerConnection ? entry.voiceCall.peerConnection.iceConnectionState : '';
+          if (pcState !== 'failed' && pcState !== 'closed') return;
+        }
         if (entry.voiceCall) { try { entry.voiceCall.close(); } catch (_) {} }
 
+        entry.lastVoiceCallTs = now;
         const call = state.peer.call(remoteId, state.localVoiceStream, { metadata: { kind: 'voice' } });
         entry.voiceCall = call;
         call.on('stream', (remoteAudioStream) => attachRemoteVoiceAudio(remoteId, remoteAudioStream));
@@ -5316,6 +5863,11 @@
       function sendChatMessage(rawText) {
         const text = (rawText || '').trim();
         if (!text) return;
+
+        if (state.roomCode && !state.isRoomHost && !state.guestConnected) {
+          showHud('Сначала дождитесь подключения к Админу комнаты');
+          return;
+        }
 
         const message = {
           id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
@@ -5944,21 +6496,50 @@
       el.headerLeaveBtn.addEventListener('click', () => leaveRoom(false));
       el.btnLeaveRoom.addEventListener('click', () => leaveRoom(false));
       el.btnCancelJoin.addEventListener('click', () => leaveRoom(false));
+      el.btnCancelConnecting.addEventListener('click', () => leaveRoom(false));
+      el.overlayLeaveBtn.addEventListener('click', () => leaveRoom(false));
+
       el.btnRetryJoin.addEventListener('click', () => {
         const target = state.roomCode || el.roomCodeInput.value;
-        if (target) joinRoom(target, false, false);
+        if (target) joinRoom(target, false, 0);
       });
       el.btnRetryRelay.addEventListener('click', () => {
         const target = state.roomCode || el.roomCodeInput.value;
-        if (target) joinRoom(target, true, false);
+        if (target) joinRoom(target, true, 0);
       });
       el.overlayRetryBtn.addEventListener('click', () => {
         const target = state.roomCode || el.roomCodeInput.value;
-        if (target) joinRoom(target, false, false);
+        if (target) joinRoom(target, false, 0);
       });
       el.overlayRelayBtn.addEventListener('click', () => {
         const target = state.roomCode || el.roomCodeInput.value;
-        if (target) joinRoom(target, true, false);
+        if (target) joinRoom(target, true, 0);
+      });
+
+      el.btnSaveTurn.addEventListener('click', () => {
+        const url = (el.turnUrlInput.value || '').trim();
+        const username = (el.turnUserInput.value || '').trim();
+        const credential = (el.turnPassInput.value || '').trim();
+        if (!url) {
+          saveTurnConfig(null);
+          showHud('TURN сброшен — используется авто STUN');
+          return;
+        }
+        saveTurnConfig({ url, username, credential });
+        showHud('TURN сохранен! Скопируйте ссылку снова для друга');
+        if (state.isRoomHost && state.roomCode && getOpenPeerCount() === 0) {
+          reopenHostPeerSameCode(state.roomCode, state.joinGeneration, 0);
+        } else if (!state.isRoomHost && state.roomCode && !state.guestConnected) {
+          joinRoom(state.roomCode, false, 0);
+        }
+      });
+
+      el.btnClearTurn.addEventListener('click', () => {
+        saveTurnConfig(null);
+        showHud('TURN сброшен');
+        if (state.isRoomHost && state.roomCode && getOpenPeerCount() === 0) {
+          reopenHostPeerSameCode(state.roomCode, state.joinGeneration, 0);
+        }
       });
 
       el.btnToggleGuestControl.addEventListener('click', () => {
@@ -6027,14 +6608,24 @@
         showHud('Профиль сохранен');
       });
 
-      // Автовосстановление после возврата из фона на iPhone
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState !== 'visible') return;
+      // Автовосстановление после возврата из фона (iPhone / переключение в Telegram) или смены сети
+      function recoverSignalingIfNeeded() {
         if (state.peer && !state.peer.destroyed && state.peer.disconnected) {
           try { state.peer.reconnect(); } catch (_) {}
+        } else if (state.isRoomHost && state.roomCode && (!state.peer || state.peer.destroyed) && getOpenPeerCount() === 0) {
+          reopenHostPeerSameCode(state.roomCode, state.joinGeneration, 0);
         }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        recoverSignalingIfNeeded();
         if (state.mode === 'viewer' && el.video.srcObject) el.video.play().catch(() => {});
         unlockAllRemoteVoiceAudios();
+      });
+
+      window.addEventListener('online', () => {
+        recoverSignalingIfNeeded();
       });
 
       // Горячие клавиши на ПК (включая удержание V для живой рации)
@@ -6136,6 +6727,14 @@
       function init() {
         setupWebAppManifest();
 
+        // Если Админ поделился ссылкой с TURN-настройками в #turn=..., подхватываем их автоматически для Гостя
+        const turnFromLink = parseTurnFromLocationHash();
+        if (turnFromLink) {
+          saveTurnConfig(turnFromLink);
+        } else {
+          syncTurnSettingsUI();
+        }
+
         // Если уже открыто с экрана «Домой» на iPhone (standalone), скрываем подсказку про Safari
         const isStandalone = window.navigator.standalone === true ||
           (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
@@ -6152,15 +6751,17 @@
         let roomFromUrl = '';
         try {
           const params = new URLSearchParams(window.location.search);
-          roomFromUrl = parseRoomCode(params.get('room'));
+          const rawRoomParam = params.get('room') || (/[#&]room=/i.test(window.location.hash || '') ? window.location.hash : '');
+          roomFromUrl = parseRoomCode(rawRoomParam);
         } catch (_) {}
 
-        state.activeMobileTab = roomFromUrl ? 'chat' : 'room';
+        // Держим мобильную вкладку на «Комната» до подтвержденного подключения к Админу (чтобы не показывать пустой чат при сбое)
+        state.activeMobileTab = 'room';
         applyTabVisibility();
 
         if (roomFromUrl) {
           el.roomCodeInput.value = roomFromUrl;
-          joinRoom(roomFromUrl);
+          joinRoom(roomFromUrl, false, 0);
         }
       }
 

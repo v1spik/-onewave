@@ -32,18 +32,33 @@
         'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
         'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'
       ];
+      window.__peerCdnEvents = [];
+      window.__peerCdnLoaded = '';
       var loadedIdx = 0;
       window.__loadPeerCdn = function (idx) {
         if (idx >= urls.length || typeof window.Peer === 'function') return;
         loadedIdx = idx;
+        var u = urls[idx];
+        var t0 = Date.now();
+        window.__peerCdnEvents.push('CDN try: ' + u);
         var s = document.createElement('script');
-        s.src = urls[idx];
+        s.src = u;
         s.async = true;
-        s.onerror = function () { window.__loadPeerCdn(idx + 1); };
+        s.onload = function () {
+          if (typeof window.Peer === 'function' && !window.__peerCdnLoaded) {
+            window.__peerCdnLoaded = u + ' (' + (Date.now() - t0) + 'ms)';
+            window.__peerCdnEvents.push('CDN OK: ' + window.__peerCdnLoaded);
+          }
+        };
+        s.onerror = function () {
+          window.__peerCdnEvents.push('CDN ERR: ' + u);
+          window.__loadPeerCdn(idx + 1);
+        };
         document.head.appendChild(s);
         // Если CDN завис на мобильном интернете (не упал, а висит) — через 2.6с параллельно грузим следующий
         setTimeout(function () {
           if (typeof window.Peer !== 'function' && loadedIdx === idx && idx + 1 < urls.length) {
+            window.__peerCdnEvents.push('CDN SLOW (>2.6s): ' + u);
             window.__loadPeerCdn(idx + 1);
           }
         }, 2600);
@@ -1896,6 +1911,99 @@
       font-size: 12.5px;
     }
 
+    /* Временный P2P / NAT дебаггер */
+    .debug-modal-card {
+      width: min(680px, 100%);
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .debug-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .debug-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .debug-cell {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .debug-cell-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .debug-cell-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .debug-verdict {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-primary);
+    }
+
+    .debug-verdict.ok {
+      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.09);
+      color: #A7F3D0;
+    }
+
+    .debug-verdict.warn {
+      border-color: rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.09);
+      color: #FDE68A;
+    }
+
+    .debug-verdict.err {
+      border-color: rgba(248, 113, 113, 0.38);
+      background: rgba(248, 113, 113, 0.1);
+      color: #FECACA;
+    }
+
+    .debug-log-box {
+      background: #070A10;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      height: 240px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .debug-line-ok { color: #34D399; }
+    .debug-line-warn { color: #FBBF24; }
+    .debug-line-err { color: #F87171; }
+    .debug-line-info { color: #94A3B8; }
+
     /* Справка и подвал */
     .guide-section {
       background: var(--bg-surface);
@@ -2391,6 +2499,7 @@
             <div class="actions-row hidden" id="overlayConnectActions" style="justify-content: center; flex-wrap: wrap; width: auto; max-width: 380px; margin-top: 4px;">
               <button type="button" class="btn btn-accent" id="overlayRetryBtn" style="flex: 0 0 auto;">Повторить</button>
               <button type="button" class="btn btn-soft hidden" id="overlayRelayBtn" style="flex: 0 0 auto;">Через TURN-релей</button>
+              <button type="button" class="btn btn-soft" id="overlayDebugBtn" style="flex: 0 0 auto;">Дебаг сети</button>
               <button type="button" class="btn btn-ghost" id="overlayLeaveBtn" style="flex: 0 0 auto;">Отмена</button>
             </div>
           </div>
@@ -2645,6 +2754,7 @@
             <div class="actions-row hidden" id="roomRetryRow" style="flex-wrap: wrap;">
               <button type="button" class="btn" id="btnRetryJoin">Повторить</button>
               <button type="button" class="btn btn-soft hidden" id="btnRetryRelay">Через TURN</button>
+              <button type="button" class="btn btn-soft" id="btnOpenDebugFromError" style="flex: 0 0 auto;">Дебаг</button>
               <button type="button" class="btn btn-danger" id="btnCancelJoin" style="flex: 0 0 auto;">Выйти</button>
             </div>
 
@@ -2909,9 +3019,49 @@
 
   <div id="voiceAudioBucket" class="hidden" aria-hidden="true"></div>
 
-  <footer class="footer">
+  <footer class="footer" style="display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;">
     <span>onewave · Прямое P2P-соединение WebRTC без сервера и регистрации</span>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnOpenDebugger" style="min-height: 28px; padding: 3px 10px; font-size: 11.5px;">Дебаг P2P / NAT</button>
   </footer>
+
+  <!-- Модальное окно временного P2P / NAT дебаггера -->
+  <div class="modal-backdrop hidden" id="debugModal" role="dialog" aria-modal="true" aria-labelledby="debugModalTitle">
+    <div class="modal-card debug-modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="debugModalTitle">P2P / NAT Дебаггер (временный)</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCloseDebugger">Закрыть</button>
+      </div>
+
+      <div class="debug-grid">
+        <div class="debug-cell">
+          <span class="debug-cell-label">Роль и комната</span>
+          <span class="debug-cell-val" id="dbgRoleVal">Офлайн</span>
+        </div>
+        <div class="debug-cell">
+          <span class="debug-cell-label">Сигналинг (PeerJS)</span>
+          <span class="debug-cell-val" id="dbgSigVal">Ожидание</span>
+        </div>
+        <div class="debug-cell">
+          <span class="debug-cell-label">ICE / WebRTC</span>
+          <span class="debug-cell-val" id="dbgIceVal">idle · host:0 srflx:0 relay:0</span>
+        </div>
+        <div class="debug-cell">
+          <span class="debug-cell-label">NAT / Среда</span>
+          <span class="debug-cell-val" id="dbgNatVal">Нажмите «Тест сети»</span>
+        </div>
+      </div>
+
+      <div class="debug-verdict hidden" id="dbgVerdictBox"></div>
+
+      <div class="actions-row">
+        <button type="button" class="btn btn-accent btn-sm" id="btnRunNatTest">Тест сети (NAT + PeerJS)</button>
+        <button type="button" class="btn btn-soft btn-sm" id="btnCopyDebugLog">Скопировать лог</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnClearDebugLog" style="flex: 0 0 auto;">Очистить</button>
+      </div>
+
+      <div class="debug-log-box" id="debugLogOutput" aria-label="Журнал P2P-соединения"></div>
+    </div>
+  </div>
 
   <!-- Модальное окно кастомизации профиля -->
   <div class="modal-backdrop hidden" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
@@ -2974,16 +3124,11 @@
         'М': 'M', 'О': 'O', 'Р': 'P', 'Т': 'T', 'Х': 'X', 'У': 'Y'
       };
 
-      // Проверенные живые STUN-серверы из разных регионов и портов (80, 443, 3478, 19302) — включая РФ-дружественный sipnet.ru и Cloudflare
+      // Оптимальный пул из 4 быстрых проверенных STUN-серверов (больше 5 STUN замедляют сбор ICE в Chrome/Safari)
       const VERIFIED_STUN_SERVERS = [
         { urls: 'stun:stun.cloudflare.com:3478' },
         { urls: 'stun:stun.sipnet.ru:3478' },
-        { urls: 'stun:stun.relay.metered.ca:80' },
         { urls: 'stun:stun.nextcloud.com:443' },
-        { urls: 'stun:free.expressturn.com:3478' },
-        { urls: 'stun:stun.voip.blackberry.com:3478' },
-        { urls: 'stun:stun.schlund.de:3478' },
-        { urls: 'stun:global.stun.twilio.com:3478' },
         { urls: 'stun:stun.l.google.com:19302' }
       ];
 
@@ -3160,6 +3305,13 @@
         iceStats: { host: 0, srflx: 0, relay: 0 },
         lastRoomError: '',
         joinGeneration: 0,
+        debugStartTs: Date.now(),
+        debugLogs: [],
+        debugSigState: 'Ожидание',
+        debugLastIceState: 'idle',
+        debugNatSummary: '',
+        debugVerdict: null,
+        debugTestRunning: false,
         signalingWatchdogTimer: null,
         connectWatchdogTimer: null,
         mediaRequestTimer: null,
@@ -3291,6 +3443,7 @@
         overlayConnectActions: document.getElementById('overlayConnectActions'),
         overlayRetryBtn: document.getElementById('overlayRetryBtn'),
         overlayRelayBtn: document.getElementById('overlayRelayBtn'),
+        overlayDebugBtn: document.getElementById('overlayDebugBtn'),
         overlayLeaveBtn: document.getElementById('overlayLeaveBtn'),
         soundUnlockOverlay: document.getElementById('soundUnlockOverlay'),
         unlockSoundBtn: document.getElementById('unlockSoundBtn'),
@@ -3377,6 +3530,7 @@
         roomRetryRow: document.getElementById('roomRetryRow'),
         btnRetryJoin: document.getElementById('btnRetryJoin'),
         btnRetryRelay: document.getElementById('btnRetryRelay'),
+        btnOpenDebugFromError: document.getElementById('btnOpenDebugFromError'),
         btnCancelJoin: document.getElementById('btnCancelJoin'),
         turnSettingsBox: document.getElementById('turnSettingsBox'),
         turnStatusBadge: document.getElementById('turnStatusBadge'),
@@ -3410,7 +3564,20 @@
         btnClearAvatar: document.getElementById('btnClearAvatar'),
         avatarSwatches: document.getElementById('avatarSwatches'),
         nicknameInput: document.getElementById('nicknameInput'),
-        btnSaveProfile: document.getElementById('btnSaveProfile')
+        btnSaveProfile: document.getElementById('btnSaveProfile'),
+
+        btnOpenDebugger: document.getElementById('btnOpenDebugger'),
+        debugModal: document.getElementById('debugModal'),
+        btnCloseDebugger: document.getElementById('btnCloseDebugger'),
+        dbgRoleVal: document.getElementById('dbgRoleVal'),
+        dbgSigVal: document.getElementById('dbgSigVal'),
+        dbgIceVal: document.getElementById('dbgIceVal'),
+        dbgNatVal: document.getElementById('dbgNatVal'),
+        dbgVerdictBox: document.getElementById('dbgVerdictBox'),
+        btnRunNatTest: document.getElementById('btnRunNatTest'),
+        btnCopyDebugLog: document.getElementById('btnCopyDebugLog'),
+        btnClearDebugLog: document.getElementById('btnClearDebugLog'),
+        debugLogOutput: document.getElementById('debugLogOutput')
       };
 
       /* -----------------------------------------------------------------------
@@ -4235,6 +4402,381 @@
       }
 
       /* -----------------------------------------------------------------------
+         8B. ВРЕМЕННЫЙ P2P / NAT ДЕБАГГЕР И СЕТЕВОЙ ТЕСТ
+         ----------------------------------------------------------------------- */
+      function detectClientEnv() {
+        const ua = navigator.userAgent || '';
+        let os = 'Other OS';
+        if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
+        else if (/Android/i.test(ua)) os = 'Android';
+        else if (/Windows/i.test(ua)) os = 'Windows';
+        else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+        else if (/Linux/i.test(ua)) os = 'Linux';
+
+        let browser = 'Browser';
+        if (/Telegram/i.test(ua) || typeof window.TelegramWebviewProxy !== 'undefined') browser = 'Telegram WebView';
+        else if (/VKAndroid|VKClient/i.test(ua)) browser = 'VK WebView';
+        else if (/Instagram/i.test(ua)) browser = 'Instagram WebView';
+        else if (/WhatsApp/i.test(ua)) browser = 'WhatsApp WebView';
+        else if (/YaBrowser/i.test(ua)) browser = 'Yandex Browser';
+        else if (/Edg/i.test(ua)) browser = 'Edge';
+        else if (/CriOS|Chrome/i.test(ua)) browser = 'Chrome';
+        else if (/FxiOS|Firefox/i.test(ua)) browser = 'Firefox';
+        else if (/Safari/i.test(ua)) browser = 'Safari';
+
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        const net = conn ? `${conn.type || conn.effectiveType || 'net'}${conn.rtt ? ` ~${conn.rtt}ms` : ''}` : (navigator.onLine ? 'online' : 'offline');
+        const hasRtc = typeof window.RTCPeerConnection === 'function';
+        return {
+          os,
+          browser,
+          net,
+          hasRtc,
+          isInApp: /WebView/i.test(browser),
+          summary: `${os} · ${browser} · ${net}`
+        };
+      }
+
+      function maskIpForLog(ip) {
+        if (!ip) return '?';
+        if (ip.endsWith('.local')) return 'mDNS(.local)';
+        if (/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|127\.)/.test(ip)) return ip;
+        const v4 = ip.split('.');
+        if (v4.length === 4) return `${v4[0]}.${v4[1]}.*.${v4[3]}`;
+        if (ip.includes(':')) return ip.slice(0, 12) + '…';
+        return ip;
+      }
+
+      function parseIceCandidateLine(candStr) {
+        if (!candStr || typeof candStr !== 'string') return null;
+        const parts = candStr.trim().split(/\s+/);
+        // candidate:<foundation> <component> <proto> <priority> <ip> <port> typ <type> ...
+        if (parts.length < 8) return null;
+        const proto = (parts[2] || '').toLowerCase();
+        const ip = parts[4] || '';
+        const port = parts[5] || '';
+        const typIdx = parts.indexOf('typ');
+        const typ = typIdx >= 0 && parts[typIdx + 1] ? parts[typIdx + 1].toLowerCase() : 'unknown';
+        const rportIdx = parts.indexOf('rport');
+        const rport = rportIdx >= 0 && parts[rportIdx + 1] ? parts[rportIdx + 1] : '';
+        return { proto, ip, port, typ, rport };
+      }
+
+      function formatRelTime(ms) {
+        const clamped = Math.max(0, Math.floor(ms));
+        const totalSec = Math.floor(clamped / 1000);
+        const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const secs = String(totalSec % 60).padStart(2, '0');
+        const remMs = String(clamped % 1000).padStart(3, '0');
+        return `+${mins}:${secs}.${remMs}`;
+      }
+
+      function renderDebugSummary() {
+        if (!el.dbgRoleVal) return;
+        const roleLabel = state.roomCode
+          ? `${state.isRoomHost ? 'Админ' : 'Гость'} · ${state.roomCode}${state.guestConnected ? ' (OK)' : ''}`
+          : 'Офлайн';
+        el.dbgRoleVal.textContent = roleLabel;
+        el.dbgSigVal.textContent = state.debugSigState || 'Ожидание';
+
+        const s = state.iceStats || { host: 0, srflx: 0, relay: 0 };
+        el.dbgIceVal.textContent = `${state.debugLastIceState || 'idle'} · h:${s.host} s:${s.srflx} r:${s.relay}`;
+
+        const env = detectClientEnv();
+        el.dbgNatVal.textContent = state.debugNatSummary || env.summary;
+
+        if (state.debugVerdict && el.dbgVerdictBox) {
+          el.dbgVerdictBox.className = `debug-verdict ${state.debugVerdict.kind || 'warn'}`;
+          el.dbgVerdictBox.textContent = state.debugVerdict.text;
+        } else if (el.dbgVerdictBox) {
+          el.dbgVerdictBox.className = 'debug-verdict hidden';
+          el.dbgVerdictBox.textContent = '';
+        }
+      }
+
+      function appendDebugDomLine(entry) {
+        if (!el.debugLogOutput) return;
+        const div = document.createElement('div');
+        div.className = `debug-line-${entry.level}`;
+        div.textContent = `[${entry.rel}] ${entry.msg}`;
+        el.debugLogOutput.appendChild(div);
+        while (el.debugLogOutput.childNodes.length > 260) {
+          el.debugLogOutput.removeChild(el.debugLogOutput.firstChild);
+        }
+        el.debugLogOutput.scrollTop = el.debugLogOutput.scrollHeight;
+      }
+
+      function dbgLog(level, msg) {
+        const cleanLevel = (level === 'ok' || level === 'warn' || level === 'err') ? level : 'info';
+        const entry = {
+          ts: new Date().toISOString(),
+          rel: formatRelTime(Date.now() - state.debugStartTs),
+          level: cleanLevel,
+          msg: String(msg || '')
+        };
+        state.debugLogs.push(entry);
+        if (state.debugLogs.length > 260) state.debugLogs.shift();
+        appendDebugDomLine(entry);
+        renderDebugSummary();
+      }
+
+      function setDbgSig(text) {
+        state.debugSigState = text;
+        renderDebugSummary();
+      }
+
+      function setDbgIce(text) {
+        state.debugLastIceState = text;
+        renderDebugSummary();
+      }
+
+      function openDebugModal() {
+        renderDebugSummary();
+        el.debugModal.classList.remove('hidden');
+        if (el.debugLogOutput) {
+          el.debugLogOutput.scrollTop = el.debugLogOutput.scrollHeight;
+        }
+      }
+
+      function closeDebugModal() {
+        el.debugModal.classList.add('hidden');
+      }
+
+      function logSelectedIcePair(pc, label) {
+        if (!pc || typeof pc.getStats !== 'function') return;
+        pc.getStats().then((stats) => {
+          let activePair = null;
+          stats.forEach((rep) => {
+            if (rep.type === 'candidate-pair' && (rep.selected || rep.nominated) && rep.state === 'succeeded') {
+              activePair = rep;
+            }
+          });
+          if (!activePair) return;
+          const local = stats.get(activePair.localCandidateId);
+          const remote = stats.get(activePair.remoteCandidateId);
+          const lType = local ? `${local.candidateType}/${local.protocol || '?'}` : '?';
+          const rType = remote ? `${remote.candidateType}/${remote.protocol || '?'}` : '?';
+          const rtt = typeof activePair.currentRoundTripTime === 'number'
+            ? ` · RTT ${Math.round(activePair.currentRoundTripTime * 1000)}ms`
+            : '';
+          dbgLog('ok', `${label} выбран маршрут: ${lType} <-> ${rType}${rtt}`);
+        }).catch(() => {});
+      }
+
+      async function runNetworkSelfTest() {
+        if (state.debugTestRunning) return;
+        state.debugTestRunning = true;
+        if (el.btnRunNatTest) {
+          el.btnRunNatTest.disabled = true;
+          el.btnRunNatTest.textContent = 'Проверяем сеть (3–4с)…';
+        }
+
+        const env = detectClientEnv();
+        dbgLog('info', `=== СТАРТ ТЕСТА СЕТИ (${env.summary}) ===`);
+
+        // 1. Проверка доступности сигналинга PeerJS (0.peerjs.com)
+        let sigOk = false;
+        let sigMs = 0;
+        let sigErr = '';
+        const t0 = performance.now();
+        try {
+          const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+          const resp = await fetch('https://0.peerjs.com/peerjs/id', {
+            method: 'GET',
+            mode: 'cors',
+            cache: 'no-store',
+            signal: ctrl ? ctrl.signal : undefined
+          });
+          if (timer) clearTimeout(timer);
+          sigMs = Math.round(performance.now() - t0);
+          if (resp.ok) {
+            sigOk = true;
+            dbgLog('ok', `PeerJS 0.peerjs.com доступен (${sigMs}ms, HTTP ${resp.status})`);
+          } else {
+            sigErr = `HTTP ${resp.status}`;
+            dbgLog('err', `PeerJS 0.peerjs.com ответил ошибкой ${sigErr} (${sigMs}ms)`);
+          }
+        } catch (err) {
+          sigMs = Math.round(performance.now() - t0);
+          sigErr = err && err.name === 'AbortError' ? 'Таймаут 5с' : ((err && err.message) || 'network error');
+          dbgLog('err', `PeerJS 0.peerjs.com недоступен: ${sigErr} (${sigMs}ms)`);
+        }
+
+        // 2. Двухсерверный STUN-зонд для точного определения Cone NAT vs Symmetric NAT (CGNAT)
+        if (!env.hasRtc) {
+          state.debugNatSummary = 'WebRTC не поддерживается';
+          state.debugVerdict = { kind: 'err', text: 'Браузер не поддерживает WebRTC (RTCPeerConnection).' };
+          renderDebugSummary();
+          state.debugTestRunning = false;
+          if (el.btnRunNatTest) {
+            el.btnRunNatTest.disabled = false;
+            el.btnRunNatTest.textContent = 'Тест сети (NAT + PeerJS)';
+          }
+          return;
+        }
+
+        const probeServers = [
+          { urls: 'stun:stun.cloudflare.com:3478' },
+          { urls: 'stun:stun.sipnet.ru:3478' }
+        ];
+        let turnConfigured = false;
+        if (hasCustomTurn()) {
+          const urls = expandTurnUrls(state.customTurn.url);
+          if (urls.length > 0) {
+            turnConfigured = true;
+            const entry = { urls };
+            if (state.customTurn.username) entry.username = state.customTurn.username;
+            if (state.customTurn.credential) entry.credential = state.customTurn.credential;
+            probeServers.push(entry);
+          }
+        }
+
+        const hostCands = [];
+        const srflxCands = [];
+        const relayCands = [];
+        let probePc = null;
+
+        try {
+          probePc = new window.RTCPeerConnection({ iceServers: probeServers });
+          probePc.createDataChannel('ow-nat-probe');
+
+          await new Promise((resolve) => {
+            let done = false;
+            const finish = () => {
+              if (done) return;
+              done = true;
+              resolve();
+            };
+            const hardTimer = setTimeout(finish, 3600);
+
+            probePc.addEventListener('icecandidate', (evt) => {
+              if (!evt || !evt.candidate) {
+                clearTimeout(hardTimer);
+                finish();
+                return;
+              }
+              const parsed = parseIceCandidateLine(evt.candidate.candidate);
+              if (!parsed) return;
+              if (parsed.typ === 'host') hostCands.push(parsed);
+              else if (parsed.typ === 'srflx') srflxCands.push(parsed);
+              else if (parsed.typ === 'relay') relayCands.push(parsed);
+              dbgLog(
+                parsed.typ === 'relay' ? 'ok' : 'info',
+                `PROBE ICE ${parsed.typ}/${parsed.proto} ${maskIpForLog(parsed.ip)}:${parsed.port}${parsed.rport ? ` (rport:${parsed.rport})` : ''}`
+              );
+            });
+
+            probePc.addEventListener('icegatheringstatechange', () => {
+              if (probePc && probePc.iceGatheringState === 'complete') {
+                clearTimeout(hardTimer);
+                finish();
+              }
+            });
+
+            probePc.createOffer()
+              .then((offer) => probePc.setLocalDescription(offer))
+              .catch((err) => {
+                dbgLog('err', `PROBE createOffer ошибка: ${(err && err.message) || err}`);
+                clearTimeout(hardTimer);
+                finish();
+              });
+          });
+        } catch (err) {
+          dbgLog('err', `PROBE ошибка WebRTC: ${(err && err.message) || err}`);
+        } finally {
+          if (probePc) {
+            try { probePc.close(); } catch (_) {}
+          }
+        }
+
+        // Анализ портов srflx по rport (ключевой признак Symmetric NAT)
+        const byRport = new Map();
+        for (const c of srflxCands) {
+          const key = c.rport || 'base';
+          if (!byRport.has(key)) byRport.set(key, new Set());
+          byRport.get(key).add(`${c.ip}:${c.port}`);
+        }
+        let isSymmetric = false;
+        let maxMappingsForOnePort = 0;
+        for (const mappedSet of byRport.values()) {
+          if (mappedSet.size > maxMappingsForOnePort) maxMappingsForOnePort = mappedSet.size;
+          if (mappedSet.size >= 2) isSymmetric = true;
+        }
+
+        let natLabel = '';
+        let verdictKind = 'ok';
+        let verdictText = '';
+
+        if (!sigOk) {
+          natLabel = 'PeerJS недоступен';
+          verdictKind = 'err';
+          verdictText = `Сигналинг 0.peerjs.com заблокирован или нет доступа (${sigErr}). Комнаты не найдут друг друга — проверьте VPN или провайдера.`;
+        } else if (srflxCands.length === 0 && relayCands.length === 0) {
+          natLabel = 'STUN / UDP закрыт';
+          verdictKind = 'err';
+          verdictText = 'UDP/STUN полностью заблокирован провайдером, файрволом или VPN (srflx=0). Прямое P2P работать не будет — нужен TURN по TCP/443 или смена сети/VPN.';
+        } else if (isSymmetric) {
+          natLabel = 'Symmetric NAT (CGNAT)';
+          verdictKind = relayCands.length > 0 ? 'warn' : 'err';
+          verdictText = relayCands.length > 0
+            ? `Обнаружен Symmetric NAT (CGNAT): один локальный порт получает разные внешние порты (${maxMappingsForOnePort}). Но ваш TURN-сервер ответил (relay:${relayCands.length}) — соединение должно пройти через релей!`
+            : `Обнаружен Symmetric NAT / CGNAT (один порт маппится в ${maxMappingsForOnePort} разных внешних порта). Из-за этого на одном Wi-Fi работает, а между разными сетями/провайдерами прямое P2P физически невозможно без TURN-релея!`;
+        } else {
+          natLabel = 'Cone NAT (P2P OK)';
+          verdictKind = env.isInApp ? 'warn' : 'ok';
+          verdictText = env.isInApp
+            ? `Cone NAT (srflx:${srflxCands.length}, PeerJS ${sigMs}ms) — сеть позволяет P2P, но открыто внутри ${env.browser}. Лучше открыть ссылку напрямую в Safari / Chrome.`
+            : `Cone NAT (srflx:${srflxCands.length}, PeerJS ${sigMs}ms) — эта сторона готова к прямому P2P! Если вторая сторона не подключается, запустите этот же тест на устройстве друга/девушки.`;
+        }
+
+        if (turnConfigured) {
+          if (relayCands.length > 0) {
+            dbgLog('ok', `Custom TURN работает: собрано relay-кандидатов = ${relayCands.length}`);
+          } else {
+            dbgLog('warn', 'Custom TURN указан, но relay-кандидаты НЕ получены (проверьте адрес/логин/пароль или порт TURN)');
+          }
+        }
+
+        state.debugNatSummary = `${natLabel} · PeerJS ${sigOk ? `${sigMs}ms` : 'ERR'}`;
+        state.debugVerdict = { kind: verdictKind, text: verdictText };
+        dbgLog(verdictKind === 'err' ? 'err' : (verdictKind === 'warn' ? 'warn' : 'ok'), `ВЕРДИКТ: ${natLabel} (host:${hostCands.length} srflx:${srflxCands.length} relay:${relayCands.length})`);
+        renderDebugSummary();
+
+        state.debugTestRunning = false;
+        if (el.btnRunNatTest) {
+          el.btnRunNatTest.disabled = false;
+          el.btnRunNatTest.textContent = 'Тест сети (NAT + PeerJS)';
+        }
+      }
+
+      function buildDebugReportText() {
+        const env = detectClientEnv();
+        const s = state.iceStats || { host: 0, srflx: 0, relay: 0 };
+        const turnSafeHost = hasCustomTurn() ? state.customTurn.url.replace(/\/\/[^@]+@/, '//***@') : 'нет';
+        const cdnInfo = window.__peerCdnLoaded
+          ? `${window.__peerCdnLoaded.url} (${window.__peerCdnLoaded.ms}ms)`
+          : (typeof window.Peer === 'function' ? 'loaded' : 'NOT LOADED');
+
+        const header = [
+          '=== ONEWAVE P2P / NAT DEBUG REPORT ===',
+          `Время: ${new Date().toISOString()}`,
+          `Среда: ${env.summary}`,
+          `Роль: ${state.roomCode ? (state.isRoomHost ? 'Админ' : 'Гость') : 'Офлайн'} | Комната: ${state.roomCode || '-'} | Подключен: ${state.guestConnected ? 'да' : 'нет'}`,
+          `PeerJS CDN: ${cdnInfo}`,
+          `Сигналинг: ${state.debugSigState || '-'} | ICE: ${state.debugLastIceState || '-'} (host:${s.host}, srflx:${s.srflx}, relay:${s.relay})`,
+          `Custom TURN: ${turnSafeHost} | forceRelay: ${state.forceRelay}`,
+          `NAT тест: ${state.debugNatSummary || 'не запускался'}`,
+          state.debugVerdict ? `Вердикт: ${state.debugVerdict.text}` : '',
+          state.lastRoomError ? `Последняя ошибка: ${state.lastRoomError}` : '',
+          '--- СОБЫТИЯ ---'
+        ].filter(Boolean);
+
+        const lines = state.debugLogs.map((item) => `[${item.rel}] [${item.level.toUpperCase()}] ${item.msg}`);
+        return header.concat(lines).join('\n');
+      }
+
+      /* -----------------------------------------------------------------------
          9. PEERJS КОМНАТА, STUN/TURN И НАДЕЖНОЕ РУКОПОЖАТИЕ (МЕЖДУ ГОРОДАМИ)
          ----------------------------------------------------------------------- */
       function clearConnectionWatchdogs() {
@@ -4356,9 +4898,13 @@
       }
 
       function attachHostPeerLifecycle(peer, code, gen, attempt, isRecovery = false) {
+        setDbgSig('Подключение к 0.peerjs.com…');
+        dbgLog('info', `HOST ${isRecovery ? 'восстанавливает' : 'создает'} комнату ${code} (попытка #${attempt + 1}, STUN:${VERIFIED_STUN_SERVERS.length}, TURN:${hasCustomTurn() ? 'да' : 'нет'})`);
         clearTimeout(state.signalingWatchdogTimer);
         state.signalingWatchdogTimer = setTimeout(() => {
           if (gen !== state.joinGeneration || state.myPeerId) return;
+          setDbgSig('Таймаут 0.peerjs.com');
+          dbgLog('err', 'HOST таймаут сигналинга PeerJS (12с)');
           showRoomError('Сервер сигналинга PeerJS долго не отвечает. Проверьте интернет или VPN и попробуйте создать комнату еще раз.', false);
           updateStatusUI('error', 'Нет связи');
         }, 12000);
@@ -4371,6 +4917,8 @@
           state.myPeerId = id;
           state.adminPeerId = id;
           state.connectionPhase = 'connected';
+          setDbgSig(`Открыта (${code})`);
+          dbgLog('ok', `HOST peer.open: id=${id}`);
           showRoomError('');
           updateBrowserUrl(code);
           const connectedCount = getOpenPeerCount();
@@ -4387,15 +4935,18 @@
 
         peer.on('connection', (conn) => {
           if (gen !== state.joinGeneration) return;
+          dbgLog('info', `HOST входящий DataConnection от ${conn.peer}`);
           setupDataConnection(conn, gen);
         });
         peer.on('call', (call) => {
           if (gen !== state.joinGeneration) return;
+          dbgLog('info', `HOST входящий MediaCall (${(call.metadata && call.metadata.kind) || 'movie'}) от ${call.peer}`);
           handleIncomingCall(call);
         });
 
         peer.on('error', (err) => {
           if (gen !== state.joinGeneration) return;
+          dbgLog('err', `HOST peer.error: type=${err && err.type ? err.type : 'unknown'} msg=${err && err.message ? err.message : ''}`);
           if (err && err.type === 'unavailable-id') {
             if (!isRecovery && attempt < 4) {
               createRoom(attempt + 1);
@@ -4415,6 +4966,8 @@
 
         peer.on('disconnected', () => {
           if (gen !== state.joinGeneration) return;
+          setDbgSig('Отключен, реконнект…');
+          dbgLog('warn', 'HOST peer.disconnected от сигналинга — пробуем reconnect()');
           if (state.peer === peer && !peer.destroyed) {
             if (getOpenPeerCount() === 0) updateStatusUI('waiting', 'Переподкл…');
             setTimeout(() => {
@@ -4427,6 +4980,8 @@
 
         peer.on('close', () => {
           if (gen !== state.joinGeneration) return;
+          setDbgSig('Закрыт, переоткрытие…');
+          dbgLog('warn', 'HOST peer.close — переоткрываем ту же комнату');
           if (state.isRoomHost && state.roomCode === code && state.peer === peer) {
             // Если PeerJS-сервер закрыл сокет Админа (например, после сворачивания вкладки), переоткрываем ту же комнату
             setTimeout(() => {
@@ -4507,6 +5062,9 @@
             ? 'Шаг 1/3 · Подключение к серверу комнат (режим TURN-релея)…'
             : (retryCount > 0 ? 'Повторная попытка · Связь с сервером комнат…' : 'Шаг 1/3 · Связь с сервером комнат…')
         );
+        setDbgSig('Подключение к 0.peerjs.com…');
+        setDbgIce('new');
+        dbgLog('info', `GUEST вход в комнату ${code} (попытка #${retryCount + 1}, forceRelay=${useRelayOnly}, TURN=${hasCustomTurn() ? 'да' : 'нет'})`);
         updateStatusUI('waiting', useRelayOnly ? 'TURN…' : 'Вход…');
         updateTransportUI(true);
 
@@ -4521,6 +5079,8 @@
         clearTimeout(state.signalingWatchdogTimer);
         state.signalingWatchdogTimer = setTimeout(() => {
           if (gen !== state.joinGeneration || state.myPeerId) return;
+          setDbgSig('Таймаут 0.peerjs.com');
+          dbgLog('err', 'GUEST таймаут сигналинга PeerJS (11с) — сервер 0.peerjs.com не ответил');
           try { peer.destroy(); } catch (_) {}
           setConnectionStage('error', 'Сервер комнат не ответил вовремя.');
           showRoomError('Сервер подключения PeerJS не отвечает. Проверьте интернет (Wi-Fi / 4G / VPN) и нажмите «Повторить».', true);
@@ -4534,6 +5094,8 @@
           const hostPeerId = PEER_PREFIX + code;
           state.adminPeerId = hostPeerId;
 
+          setDbgSig('Подключен к 0.peerjs.com');
+          dbgLog('ok', `GUEST peer.open: myId=${id} → вызываем connect(${hostPeerId})`);
           setConnectionStage('searching', `Шаг 2/3 · Ищем комнату ${code} и договариваемся о P2P…`);
           updateTransportUI(true);
 
@@ -4546,14 +5108,18 @@
           const timeoutMs = useRelayOnly ? 14000 : 10500;
           state.connectWatchdogTimer = setTimeout(() => {
             if (gen !== state.joinGeneration || state.guestConnected) return;
+            const s = state.iceStats || { host: 0, srflx: 0, relay: 0 };
+            dbgLog('err', `GUEST таймаут P2P (${timeoutMs}ms): ice=${state.debugLastIceState}, host:${s.host}, srflx:${s.srflx}, relay:${s.relay}`);
             try { conn.close(); } catch (_) {}
 
             if (!useRelayOnly && hasCustomTurn()) {
+              dbgLog('warn', 'Переключаемся автоматически на режим TURN-релея…');
               showHud('Прямое P2P не прошло — пробуем через TURN-релей…');
               joinRoom(code, true, retryCount + 1);
               return;
             }
             if (retryCount < 1) {
+              dbgLog('warn', 'Делаем автоматическую повторную попытку входа…');
               showHud('Повторяем подключение к комнате…');
               joinRoom(code, useRelayOnly, retryCount + 1);
               return;
@@ -4568,19 +5134,24 @@
 
         peer.on('connection', (conn) => {
           if (gen !== state.joinGeneration) return;
+          dbgLog('info', `GUEST входящий DataConnection от ${conn.peer}`);
           setupDataConnection(conn, gen);
         });
         peer.on('call', (call) => {
           if (gen !== state.joinGeneration) return;
+          dbgLog('info', `GUEST входящий MediaCall (${(call.metadata && call.metadata.kind) || 'movie'}) от ${call.peer}`);
           handleIncomingCall(call);
         });
         peer.on('error', (err) => {
           if (gen !== state.joinGeneration) return;
+          dbgLog('err', `GUEST peer.error: type=${err && err.type ? err.type : 'unknown'} msg=${err && err.message ? err.message : ''}`);
           handlePeerError(err, gen);
         });
 
         peer.on('disconnected', () => {
           if (gen !== state.joinGeneration) return;
+          setDbgSig('Отключен от 0.peerjs.com');
+          dbgLog('warn', 'GUEST peer.disconnected — пробуем reconnect()');
           if (state.peer === peer && !peer.destroyed) {
             if (state.guestConnected) updateStatusUI('waiting', 'Связь…');
             setTimeout(() => {
@@ -4598,10 +5169,12 @@
         clearTimeout(state.connectWatchdogTimer);
 
         const type = err && err.type ? err.type : 'unknown';
+        setDbgSig(`Ошибка (${type})`);
 
         // Для гостя при разовом сбое peer-unavailable делаем 1 тихую повторную попытку через 1.5с (вдруг Админ только переподключался)
         if (!state.isRoomHost && !state.guestConnected && type === 'peer-unavailable' && state.guestRetryCount < 1 && state.roomCode) {
           const retryCode = state.roomCode;
+          dbgLog('warn', `peer-unavailable для ${retryCode} — тихий повтор через 1.5с`);
           setConnectionStage('searching', `Комната ${retryCode} не ответила с первого раза — проверяем еще раз…`);
           updateTransportUI(true);
           setTimeout(() => {
@@ -4694,18 +5267,58 @@
           const pc = conn.peerConnection;
           if (!pc || pc.__owBound) return;
           pc.__owBound = true;
+          dbgLog('info', `DC RTCPeerConnection привязан (sig=${pc.signalingState}, ice=${pc.iceConnectionState})`);
+          setDbgIce(pc.iceConnectionState || 'new');
 
           pc.addEventListener('icecandidate', (evt) => {
-            if (!evt || !evt.candidate || !evt.candidate.candidate) return;
+            if (!evt || !evt.candidate) {
+              dbgLog('info', 'DC ICE сбор кандидатов завершен (end-of-candidates)');
+              return;
+            }
+            if (!evt.candidate.candidate) return;
             const cand = evt.candidate.candidate;
             if (cand.includes(' typ relay')) state.iceStats.relay++;
             else if (cand.includes(' typ srflx')) state.iceStats.srflx++;
             else if (cand.includes(' typ host')) state.iceStats.host++;
+
+            const parsed = parseIceCandidateLine(cand);
+            if (parsed) {
+              dbgLog(
+                parsed.typ === 'relay' ? 'ok' : 'info',
+                `DC ICE ${parsed.typ}/${parsed.proto} ${maskIpForLog(parsed.ip)}:${parsed.port}${parsed.rport ? ` (rport:${parsed.rport})` : ''}`
+              );
+            } else {
+              renderDebugSummary();
+            }
+          });
+
+          pc.addEventListener('icegatheringstatechange', () => {
+            dbgLog('info', `DC iceGatheringState → ${pc.iceGatheringState}`);
+          });
+
+          pc.addEventListener('signalingstatechange', () => {
+            dbgLog('info', `DC signalingState → ${pc.signalingState}`);
+          });
+
+          pc.addEventListener('connectionstatechange', () => {
+            dbgLog(
+              pc.connectionState === 'connected' ? 'ok' : (pc.connectionState === 'failed' ? 'err' : 'info'),
+              `DC connectionState → ${pc.connectionState}`
+            );
           });
 
           pc.addEventListener('iceconnectionstatechange', () => {
             if (typeof gen === 'number' && gen !== state.joinGeneration) return;
             const st = pc.iceConnectionState;
+            setDbgIce(st);
+            dbgLog(
+              st === 'connected' || st === 'completed' ? 'ok' : (st === 'failed' || st === 'disconnected' ? 'err' : 'info'),
+              `DC iceConnectionState → ${st}`
+            );
+            if (st === 'connected' || st === 'completed') {
+              logSelectedIcePair(pc, 'DC');
+            }
+
             if (!state.isRoomHost && !state.guestConnected) {
               if (st === 'checking') {
                 setConnectionStage('ice', 'Шаг 3/3 · Пробиваем NAT и устанавливаем прямой P2P-канал…');
@@ -4714,6 +5327,7 @@
                 iceFailTriggered = true;
                 clearTimeout(state.connectWatchdogTimer);
                 if (!state.forceRelay && hasCustomTurn() && state.roomCode) {
+                  dbgLog('warn', 'DC ICE failed — пробуем через TURN…');
                   showHud('Прямое P2P закрыто NAT — пробуем через TURN…');
                   joinRoom(state.roomCode, true, state.guestRetryCount + 1);
                 } else {
@@ -4727,12 +5341,13 @@
           });
         };
 
-        bindPcListeners();
-        setTimeout(bindPcListeners, 180);
+        // На стороне Хоста conn.peerConnection создается асинхронно после прихода SDP offer — проверяем несколько раз
+        [0, 150, 450, 1000, 2000].forEach((ms) => setTimeout(bindPcListeners, ms));
 
         if (typeof conn.on === 'function') {
           conn.on('iceStateChanged', (iceState) => {
             if (typeof gen === 'number' && gen !== state.joinGeneration) return;
+            setDbgIce(iceState);
             if (!state.isRoomHost && !state.guestConnected && iceState === 'checking') {
               setConnectionStage('ice', 'Шаг 3/3 · Пробиваем NAT и устанавливаем прямой P2P-канал…');
               updateTransportUI(true);
@@ -4755,6 +5370,8 @@
         conn.on('open', () => {
           if (typeof gen === 'number' && gen !== state.joinGeneration) return;
           clearTimeout(state.signalingWatchdogTimer);
+          bindPcListeners();
+          dbgLog('ok', `DataChannel OPEN с ${remoteId} — отправляем hello`);
 
           if (!state.isRoomHost) {
             // Канал открылся, ждем подтверждение hello-ack от Админа комнаты
@@ -4788,6 +5405,7 @@
 
         conn.on('close', () => {
           if (typeof gen === 'number' && gen !== state.joinGeneration) return;
+          dbgLog('warn', `DataChannel CLOSE с ${remoteId}`);
           const leftName = entry.profile ? entry.profile.name : 'Участник';
           const wasConnected = state.guestConnected;
           cleanupPeerEntry(remoteId);
@@ -4818,8 +5436,9 @@
           updateTransportUI(true);
         });
 
-        conn.on('error', () => {
+        conn.on('error', (err) => {
           if (typeof gen === 'number' && gen !== state.joinGeneration) return;
+          dbgLog('err', `DataChannel ERROR с ${remoteId}: ${(err && err.message) || err || 'unknown'}`);
           cleanupPeerEntry(remoteId);
           if (getOpenPeerCount() === 0) {
             if (!state.isRoomHost) {
@@ -4885,6 +5504,7 @@
             break;
 
           case 'hello':
+            dbgLog('ok', `Получен hello от ${remoteId} (${msg.profile && msg.profile.name ? msg.profile.name : 'Друг'})`);
             if (entry && msg.profile) {
               const wasNew = !entry.greeted;
               entry.greeted = true;
@@ -4901,6 +5521,7 @@
               rebuildRosterAndRender(true);
               const recentMessages = state.messages.filter((m) => m.kind === 'text').slice(-30);
               if (entry) {
+                dbgLog('info', `Отправляем hello-ack гостю ${remoteId}`);
                 sendToConn(entry.dataConn, {
                   type: 'hello-ack',
                   roomCode: state.roomCode,
@@ -4938,6 +5559,7 @@
             break;
 
           case 'hello-ack':
+            dbgLog('ok', `Получен hello-ack от Админа ${remoteId} (hasMedia=${Boolean(msg.hasMedia)})`);
             if (!state.isRoomHost) {
               completeGuestHandshake(
                 remoteId,
@@ -5303,6 +5925,7 @@
         }
 
         entry.lastMovieCallTs = now;
+        dbgLog('info', `VIDEO outgoing call → ${remoteId} (v:${state.localStream.getVideoTracks().length} a:${state.localStream.getAudioTracks().length})`);
         const call = state.peer.call(remoteId, state.localStream, { metadata: { kind: 'movie' } });
         entry.movieCall = call;
         applyBitrateToCall(call, state.maxVideoBitrate);
@@ -5310,7 +5933,10 @@
         if (call.peerConnection) {
           call.peerConnection.addEventListener('iceconnectionstatechange', () => {
             if (entry.movieCall !== call || !call.peerConnection) return;
-            if (call.peerConnection.iceConnectionState === 'failed') {
+            const st = call.peerConnection.iceConnectionState;
+            dbgLog(st === 'connected' || st === 'completed' ? 'ok' : (st === 'failed' ? 'err' : 'info'), `VIDEO out ICE → ${st}`);
+            if (st === 'connected' || st === 'completed') logSelectedIcePair(call.peerConnection, 'VIDEO');
+            if (st === 'failed') {
               setTimeout(() => {
                 if (entry.movieCall === call && state.mode === 'broadcaster' && state.localObjectUrl && entry.dataConn && entry.dataConn.open) {
                   callPeerWithCurrentVideo(remoteId, true);
@@ -5321,7 +5947,10 @@
         }
 
         call.on('close', () => { if (entry.movieCall === call) entry.movieCall = null; });
-        call.on('error', () => { if (entry.movieCall === call) entry.movieCall = null; });
+        call.on('error', (err) => {
+          dbgLog('err', `VIDEO out error: ${(err && err.message) || err || 'unknown'}`);
+          if (entry.movieCall === call) entry.movieCall = null;
+        });
       }
 
       function applyBitrateToCall(call, maxBps) {
@@ -5354,6 +5983,7 @@
           return;
         }
 
+        dbgLog('info', `VIDEO incoming call от ${call.peer} — отвечаем`);
         call.answer();
         if (state.activeIncomingMovieCall && state.activeIncomingMovieCall !== call) {
           try { state.activeIncomingMovieCall.close(); } catch (_) {}
@@ -5362,6 +5992,7 @@
         state.viewerBroadcasterPeerId = call.peer;
 
         call.on('stream', (remoteStream) => {
+          dbgLog('ok', `VIDEO поток получен (v:${remoteStream.getVideoTracks().length} a:${remoteStream.getAudioTracks().length})`);
           clearTimeout(state.mediaRequestTimer);
           state.mediaRequestTimer = null;
           state.mediaRequestAttempts = 0;
@@ -5381,6 +6012,8 @@
         if (call.peerConnection) {
           call.peerConnection.addEventListener('iceconnectionstatechange', () => {
             const st = call.peerConnection.iceConnectionState;
+            dbgLog(st === 'connected' || st === 'completed' ? 'ok' : (st === 'failed' || st === 'disconnected' ? 'err' : 'info'), `VIDEO in ICE → ${st}`);
+            if (st === 'connected' || st === 'completed') logSelectedIcePair(call.peerConnection, 'VIDEO');
             if (st === 'failed' || st === 'disconnected') {
               showHud('Восстанавливаем видеопоток…');
               setTimeout(() => {
@@ -6628,8 +7261,33 @@
         recoverSignalingIfNeeded();
       });
 
+      // Временный P2P / NAT дебаггер
+      el.btnOpenDebugger.addEventListener('click', openDebugModal);
+      el.overlayDebugBtn.addEventListener('click', openDebugModal);
+      el.btnOpenDebugFromError.addEventListener('click', openDebugModal);
+      el.btnCloseDebugger.addEventListener('click', closeDebugModal);
+      el.debugModal.addEventListener('click', (e) => { if (e.target === el.debugModal) closeDebugModal(); });
+      el.btnRunNatTest.addEventListener('click', () => { runNetworkSelfTest(); });
+      el.btnCopyDebugLog.addEventListener('click', async () => {
+        const ok = await copyText(buildDebugReportText());
+        const orig = el.btnCopyDebugLog.textContent;
+        el.btnCopyDebugLog.textContent = ok ? 'Лог скопирован!' : 'Ошибка копирования';
+        showHud(ok ? 'Дебаг-лог скопирован' : 'Не удалось скопировать');
+        setTimeout(() => { el.btnCopyDebugLog.textContent = orig; }, 1800);
+      });
+      el.btnClearDebugLog.addEventListener('click', () => {
+        state.debugLogs = [];
+        state.debugVerdict = null;
+        if (el.debugLogOutput) el.debugLogOutput.innerHTML = '';
+        dbgLog('info', 'Журнал очищен');
+      });
+
       // Горячие клавиши на ПК (включая удержание V для живой рации)
       document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && el.debugModal && !el.debugModal.classList.contains('hidden')) {
+          closeDebugModal();
+          return;
+        }
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
         if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'button') return;
 
@@ -6727,10 +7385,20 @@
       function init() {
         setupWebAppManifest();
 
+        // Подтягиваем события загрузки PeerJS CDN из <head> и фиксируем среду устройства
+        const env = detectClientEnv();
+        dbgLog('info', `Старт onewave · ${env.summary}`);
+        if (Array.isArray(window.__peerCdnEvents)) {
+          for (const ev of window.__peerCdnEvents) {
+            dbgLog(ev.ok ? 'ok' : 'warn', `PeerJS CDN ${ev.ok ? 'OK' : 'FAIL'}: ${ev.url} (${ev.ms}ms)`);
+          }
+        }
+
         // Если Админ поделился ссылкой с TURN-настройками в #turn=..., подхватываем их автоматически для Гостя
         const turnFromLink = parseTurnFromLocationHash();
         if (turnFromLink) {
           saveTurnConfig(turnFromLink);
+          dbgLog('ok', 'Подхвачены TURN-настройки из ссылки приглашения');
         } else {
           syncTurnSettingsUI();
         }
@@ -6747,6 +7415,7 @@
         updateVoiceUI();
         rebuildRosterAndRender(false);
         updateTransportUI(true);
+        renderDebugSummary();
 
         let roomFromUrl = '';
         try {
@@ -6760,6 +7429,7 @@
         applyTabVisibility();
 
         if (roomFromUrl) {
+          dbgLog('info', `Обнаружен код комнаты в URL: ${roomFromUrl}`);
           el.roomCodeInput.value = roomFromUrl;
           joinRoom(roomFromUrl, false, 0);
         }
